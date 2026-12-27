@@ -11,8 +11,8 @@ qu'un prix, une date, un numéro ou un lieu faux arrive sur une affiche.
 import re
 import unicodedata
 
-from .normalisation import (extraire_dates, normaliser_brief, normaliser_prix,
-                            sans_accent)
+from .normalisation import (detecter_pays, extraire_dates, normaliser_brief,
+                            normaliser_prix, normaliser_telephone, sans_accent)
 
 # Champs dont la valeur normalisée doit survivre à l'aller-retour de traduction.
 CHAMPS_CRITIQUES = ["phone", "price", "promotion", "start_date", "end_date"]
@@ -159,13 +159,16 @@ def _relire_depuis_texte(texte, attendu):
     valeurs attendues. On ne relit que ce qui est vérifiable dans du texte :
     les nombres et les dates."""
     relu = {}
-    chiffres = chiffres_seuls(texte)
     nombres = nombres_du_texte(texte)
 
     if attendu.get("phone"):
-        # Le numéro attendu est sous forme '+229...' : on compare les chiffres.
-        vise = chiffres_seuls(attendu["phone"])
-        relu["phone"] = attendu["phone"] if vise in chiffres else None
+        # L'attendu est normalisé ('+2290196...') mais le texte garde le numéro
+        # tel que dit ('0196...') : on normalise chaque numéro du texte avant de
+        # comparer. Un seul chiffre différent, et la comparaison échoue.
+        pays = detecter_pays(attendu.get("location"))
+        trouves = {normaliser_telephone(m, pays=pays) or m
+                   for m in re.findall(r"\+?\d(?:[ .,-]?\d)+", texte)}
+        relu["phone"] = attendu["phone"] if attendu["phone"] in trouves else None
 
     if attendu.get("price"):
         vise = str(attendu["price"])
@@ -178,7 +181,11 @@ def _relire_depuis_texte(texte, attendu):
     for champ in ("start_date", "end_date"):
         if attendu.get(champ):
             dates = extraire_dates(texte)
-            relu[champ] = attendu[champ] if attendu[champ] in dates else None
+            # Date volontairement impossible ('30 février') : extraire_dates la
+            # refuse, on vérifie donc qu'elle est restée telle quelle.
+            intacte = (not extraire_dates(attendu[champ])
+                       and sans_accent(attendu[champ]) in sans_accent(texte))
+            relu[champ] = attendu[champ] if attendu[champ] in dates or intacte else None
 
     return relu
 

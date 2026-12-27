@@ -182,3 +182,19 @@ def test_resumer_regroupe_les_raisons_de_meme_nature():
     familles = dict(resumer(rejets))
     assert familles["prix N absent de la traduction"] == 2
     assert familles["lieu «…» absent ou traduit"] == 1
+
+
+# Régression : le numéro sans indicatif était toujours rejeté (D-012).
+@pytest.mark.parametrize("numero, lieu, retro, attendu", [
+    ("0196111004", "Kétou", "Boutique à Kétou. 0196111004.", True),
+    ("0196111004", "Kétou", "Boutique à Kétou. 0196111005.", False),
+    ("0196111004", "Kétou", "Boutique à Kétou.", False),
+    ("08123456001", "Lagos", "Boutique à Lagos. 08123456001.", True),
+    ("+234 803 111 2233", "Lagos", "À Lagos. +234,803,111,2233.", True),
+    ("96 78 78 78", "Maradi", "Boutique à Maradi. 96 78 78 78.", True),
+    ("96 78 78 78", "Maradi", "Boutique à Maradi. 96 78 78 79.", False),
+])
+def test_numero_compare_sous_sa_forme_normalisee(numero, lieu, retro, attendu):
+    annonce = {"transcript_source_fr": "source", "slots": {"phone": numero, "location": lieu}}
+    ok, raisons = controler(annonce, f"xx {lieu} {numero}", retro)
+    assert ok is attendu, raisons

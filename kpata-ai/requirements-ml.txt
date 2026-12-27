@@ -1,0 +1,5 @@
+# Phases 2 et 3 : Machine Learning classique. Léger, sans carte graphique.
+#     pip install -r requirements-ml.txt
+scikit-learn>=1.3
+numpy
+matplotlib

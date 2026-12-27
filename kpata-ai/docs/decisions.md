@@ -342,3 +342,55 @@ dans `docs/fiche_donnees.md`.
 - **Ce qui n'a pas été touché** : aucune règle de `extraction.py` ni de
   `controle_traduction.py` n'a été modifiée pour améliorer un score. Les taux
   d'acceptation de la traduction (yoruba 9/50, hausa 12/50) sont ce qu'ils sont.
+
+## D-012 — Correction du contrôle des numéros de téléphone
+
+- **Date** : 27 décembre 2026
+- **Auteur** : Zozerigué
+- **Statut** : proposé
+- **Constat** : tout numéro donné sans indicatif était rejeté, même intact. Le
+  contrôle cherchait la forme normalisée (`2290196111004`) dans un texte qui
+  contient la forme dite (`0196111004`).
+- **Décision** : chaque numéro du texte est normalisé avant la comparaison. La
+  règle n'est pas assouplie : un seul chiffre différent provoque un rejet (tests
+  ajoutés). Même principe pour les dates impossibles voulues (« 30 février »),
+  qui doivent rester telles quelles.
+- **Effet**, sur les mêmes traductions, sans relancer NLLB : Yorùbá de 9 à 26 sur
+  50, Hausa de 12 à 44 sur 50.
+- **Limite importante** : le contrôle protège les informations critiques, pas le
+  sens. Des annonces acceptées ont une retraduction fausse (« Le ciment est
+  revenu » devient « Smith est retourné »). Une relecture humaine reste nécessaire.
+- **Autre cause de rejet** : sur les pourcentages en Yorùbá, NLLB répète parfois
+  le même groupe de mots jusqu'à la limite de longueur.
+
+## D-013 — Le générateur ne perd plus aucune information
+
+- **Date** : 27 décembre 2026
+- **Auteur** : Zozerigué (fichier d'Eudes, relecture demandée à Eudes)
+- **Statut** : proposé
+- **Décision** : `champs_oublies` compare le texte produit au brief. Un champ
+  oublié est ajouté sur sa propre ligne ; s'il manque encore, le texte est refusé.
+- **Raison** : 7 annonces d'ouverture sur 108 perdaient leur produit et leur prix.
+  Trois phrases sont aussi reformulées pour éviter les fautes d'accord
+  (« téléphones est de nouveau disponible »).
+
+## D-014 — Les annonces jumelles restent du même côté
+
+- **Date** : 27 décembre 2026
+- **Auteur** : Zozerigué
+- **Statut** : proposé
+- **Décision** : les annonces presque identiques forment une famille, et une
+  famille n'est jamais coupée entre entraînement et test.
+- **Raison** : le fichier Hausa est la transposition du fichier Yorùbá. Un
+  découpage au hasard donne un score très supérieur au vrai (les deux sont dans
+  `resultats_phase2_source_fr.md`). C'est le score prudent qui compte.
+
+## D-015 — Common Voice se télécharge à la main
+
+- **Date** : 27 décembre 2026
+- **Auteur** : Zozerigué
+- **Statut** : proposé
+- **Constat** : depuis octobre 2025, Common Voice n'est plus sur Hugging Face. Il
+  faut un compte sur Mozilla Data Collective et accepter ses conditions.
+- **Décision** : commencer l'évaluation vocale avec FLEURS, qui se charge par
+  script, et ajouter Common Voice ensuite. Licence à revérifier au téléchargement.
