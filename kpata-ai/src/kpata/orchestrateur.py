@@ -22,6 +22,7 @@ class Campagne:
         self.etat, self.brief, self.questions = "A_COMPLETER", {}, {}
         self.texte, self.affiches, self.photo, self.problemes = None, {}, None, []
         self.versions, self.journal = [], []
+        self.douteux = {}      # champ -> valeur entendue, à faire taper par le commerçant
 
     def _noter(self, outil, resultat):
         self.journal.append({"heure": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -31,11 +32,12 @@ class Campagne:
     def recevoir_audio(self, chemin):
         texte = self.outils.transcribe_audio(chemin, self.langue)
         self._noter("transcribe_audio", texte)
-        return self.recevoir_texte(texte)
+        return self.recevoir_texte(texte, oral=True)
 
-    def recevoir_texte(self, texte):
-        self.brief, douteux = self.outils.extract_business_brief(texte, self.langue)
-        self._noter("extract_business_brief", {"texte": texte, "brief": self.brief, "douteux": douteux})
+    def recevoir_texte(self, texte, oral=False):
+        self.brief, douteux = self.outils.extract_business_brief(texte, self.langue, oral=oral)
+        self.douteux = dict(douteux)
+        self._noter("extract_business_brief", {"texte": texte, "brief": self.brief, "oral": oral, "douteux": self.douteux})
         return self._verifier()
 
     def repondre(self, **reponses):
@@ -44,6 +46,8 @@ class Campagne:
         if inconnus:
             raise ValueError(f"champ inconnu : {', '.join(sorted(inconnus))}")
         self.brief = {**self.brief, **reponses}
+        # Une réponse vide (None) veut dire : il n'y en a pas.
+        self.douteux = {c: v for c, v in self.douteux.items() if c not in reponses}
         # Un nouveau prix change peut-être de devise : on la recalcule.
         if {"price", "promotion"} & set(reponses) and "currency" not in reponses:
             self.brief["currency"] = None
@@ -54,8 +58,16 @@ class Campagne:
         bilan = self.outils.validate_brief(self.brief)
         self.brief, self.texte, self.affiches = bilan["brief"], None, {}
         self.questions = self.outils.ask_missing_information(bilan)
-        self.etat = "A_CONFIRMER" if bilan["pret"] else "A_COMPLETER"
-        self._noter("validate_brief", {"pret": bilan["pret"], "questions": self.questions})
+        # Un champ douteux est toujours redemandé, même s'il est facultatif : sinon
+        # le prix dit par le commerçant disparaîtrait sans bruit.
+        self.questions = {c: q for c, q in self.questions.items()
+                          if not set(c.split(" ou ")) & set(self.douteux)}
+        for champ, entendu in self.douteux.items():
+            question = outils.QUESTIONS[champ]
+            self.questions[champ] = (f"{question} (Kpata a entendu : {entendu})" if entendu else question)
+        pret = bilan["pret"] and not self.douteux
+        self.etat = "A_CONFIRMER" if pret else "A_COMPLETER"
+        self._noter("validate_brief", {"pret": pret, "questions": self.questions})
         return self.etat
 
     # --- produire ---------------------------------------------------------- #

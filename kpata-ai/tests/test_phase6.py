@@ -27,8 +27,12 @@ class FauxOutils:
     def __getattr__(self, nom):
         return getattr(outils, nom)
 
-    def extract_business_brief(self, texte, langue):
-        return dict(self.champs), []
+    def extract_business_brief(self, texte, langue, oral=False):
+        douteux = {c: self.champs[c] for c in ("phone", "price") if oral}
+        return {c: v for c, v in self.champs.items() if c not in douteux}, douteux
+
+    def transcribe_audio(self, chemin, langue):
+        return "texte"
 
 
 def campagne(**changements):
@@ -155,3 +159,30 @@ def test_un_nombre_change_par_la_traduction_est_redemande():
         texte_fr="Nouvel arrivage de sacs à Kano, 500 naira. 08033011223.")
     assert "price" in douteux and brief["price"] is None
     assert brief["phone"] == "08033011223"
+
+
+def test_a_l_oral_tous_les_nombres_sont_redemandes():
+    pytest.importorskip("sklearn")
+    texte = "Je lance mon jus de bissap à Kano, 18 F le verre. 08033011223."
+    ecrit, _ = outils.extract_business_brief(texte)
+    oral, douteux = outils.extract_business_brief(texte, oral=True)
+    assert ecrit["price"] and ecrit["phone"]
+    assert oral["price"] is None and oral["phone"] is None
+    assert set(douteux) >= {"price", "phone"}
+
+
+def test_un_prix_facultatif_entendu_est_redemande():
+    c = Campagne(boite=FauxOutils(BRIEF))
+    assert c.recevoir_audio("note.wav") == "A_COMPLETER"
+    assert "15 000 F" in c.questions["price"]
+    c.repondre(phone="0803 301 1223")
+    assert c.etat == "A_COMPLETER" and set(c.questions) == {"price"}
+    assert c.repondre(price="1 500 F") == "A_CONFIRMER"
+    assert c.brief["price"] == 1500
+
+
+def test_repondre_qu_il_n_y_a_pas_de_prix():
+    c = Campagne(boite=FauxOutils(BRIEF))
+    c.recevoir_audio("note.wav")
+    assert c.repondre(phone="0803 301 1223", price=None) == "A_CONFIRMER"
+    assert c.brief["price"] is None

@@ -75,15 +75,18 @@ def etape_demande():
         lancer(comprendre)
 
 
-def champ_reponse(champ, question):
+def champ_reponse(champ, question, facultatif=False):
     if champ == "intent":
         return st.selectbox(question, INTENTS, index=None, format_func=INTENTIONS.get,
                             placeholder="Choisissez", key="q_intent")
-    return st.text_input(question, key=f"q_{champ}")
+    return st.text_input(question, key=f"q_{champ}",
+                         help="Laissez vide s'il n'y en a pas." if facultatif else None)
 
 
 def etape_questions(c):
     st.title("Il manque une information" if len(c.questions) == 1 else "Il manque des informations")
+    if any(c.douteux.values()):
+        st.write("Tapez vous-même les nombres : la reconnaissance vocale peut se tromper.")
     with st.form("questions"):
         reponses = {}
         for champ, question in c.questions.items():
@@ -93,9 +96,10 @@ def etape_questions(c):
                     with col:
                         reponses[x] = st.text_input(NOMS[x], key=f"q_{x}")
             else:
-                reponses[champ] = champ_reponse(champ, question)
+                reponses[champ] = champ_reponse(champ, question, champ in c.douteux)
         if st.form_submit_button("Continuer", type="primary"):
-            remplies = {k: v for k, v in reponses.items() if v}
+            remplies = {k: v or None for k, v in reponses.items()
+                        if v or (k in c.douteux and k != "intent")}
             if remplies:
                 lancer(lambda: c.repondre(**remplies))
             st.warning("Répondez à au moins une question pour continuer.")

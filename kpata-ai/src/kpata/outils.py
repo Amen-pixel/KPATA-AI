@@ -14,11 +14,12 @@ from .normalisation import normaliser_brief
 from .schema import nouveau_brief
 from .validation import valider_brief
 
-MODELE_ASR = "openai/whisper-small"        # à remplacer selon docs/resultats_asr.md
+MODELE_ASR = "facebook/mms-1b-all"        # choisi sur docs/resultats_asr.md (D-017)
+LANGUES_ASR = {"yoruba": "yor", "hausa": "hau", "francais": "fra"}
 MODELE_TRADUCTION = "facebook/nllb-200-distilled-600M"
 CODES = {"yoruba": "yor_Latn", "hausa": "hau_Latn"}
 CONFIANCE_MINI = .5
-CHAMPS_CHIFFRES = ("phone", "price", "promotion")
+CHAMPS_CHIFFRES = ("phone", "price", "promotion", "start_date", "end_date")
 
 QUESTIONS = {
     "intent": "Que voulez-vous annoncer ?",
@@ -37,9 +38,12 @@ QUESTIONS = {
 
 
 @lru_cache(maxsize=1)
-def _asr(modele):
-    from transformers import pipeline
-    return pipeline("automatic-speech-recognition", model=modele)
+def _asr(langue):
+    from transformers import AutoProcessor, Wav2Vec2ForCTC
+    code = LANGUES_ASR[langue]
+    return (AutoProcessor.from_pretrained(MODELE_ASR, target_lang=code),
+            Wav2Vec2ForCTC.from_pretrained(MODELE_ASR, target_lang=code,
+                                           ignore_mismatched_sizes=True).eval())
 
 
 @lru_cache(maxsize=1)
@@ -55,9 +59,16 @@ def _comprehension():
     return Comprehension()
 
 
-def transcribe_audio(chemin, langue, modele=MODELE_ASR):
-    """Fichier audio -> texte dans la langue parlée."""
-    return _asr(modele)(str(chemin), generate_kwargs={"language": langue, "task": "transcribe"})["text"].strip()
+def transcribe_audio(chemin, langue):
+    """Fichier audio -> texte dans la langue parlée. Attention : les nombres
+    écrits par le modèle ne sont pas fiables (D-017)."""
+    import librosa
+    import torch
+    audio, _ = librosa.load(str(chemin), sr=16000, mono=True)
+    processeur, modele = _asr(langue)
+    with torch.no_grad():
+        sortie = modele(**processeur(audio, sampling_rate=16000, return_tensors="pt")).logits
+    return processeur.decode(sortie.argmax(-1)[0]).strip()
 
 
 def traduire_en_francais(texte, langue):
@@ -71,22 +82,25 @@ def traduire_en_francais(texte, langue):
     return tok.batch_decode(sortie, skip_special_tokens=True)[0]
 
 
-def extract_business_brief(texte, langue="francais", texte_fr=None):
-    """Texte -> (brief, champs douteux). Un champ douteux est vidé : on préfère
-    poser la question plutôt que garder une information peu sûre."""
+def extract_business_brief(texte, langue="francais", texte_fr=None, oral=False):
+    """Texte -> (brief, {champ douteux: valeur entendue}). Un champ douteux est
+    vidé : on préfère poser la question que garder une information peu sûre.
+
+    `oral` : le texte vient d'une note vocale. Tous les nombres sont alors
+    douteux, car le modèle vocal en change certains sans le signaler."""
     texte_fr = texte_fr or traduire_en_francais(texte, langue)
     champs, confiance = _comprehension().comprendre(texte_fr)
     brief = nouveau_brief(language=langue, **champs)
-    douteux = []
+    douteux = {}
     if confiance < CONFIANCE_MINI:
-        douteux.append("intent")
-    if langue != "francais":
-        # Un nombre apparu ou changé pendant la traduction n'est pas fiable.
-        source = re.sub(r"(?<=\d)[\s.,](?=\d)", "", texte)
-        for champ in CHAMPS_CHIFFRES:
-            nombre = re.sub(r"\D", "", str(brief[champ] or ""))
-            if nombre and nombre not in re.findall(r"\d+", source):
-                douteux.append(champ)
+        douteux["intent"] = None
+    # Un nombre apparu ou changé pendant la traduction n'est pas fiable non plus.
+    source = re.sub(r"(?<=\d)[\s.,](?=\d)", "", texte)
+    for champ in CHAMPS_CHIFFRES:
+        nombre = re.sub(r"\D", "", str(brief[champ] or ""))
+        change = langue != "francais" and nombre not in re.findall(r"\d+", source)
+        if nombre and (oral or change):
+            douteux[champ] = brief[champ]
     for champ in douteux:
         brief[champ] = None
     return brief, douteux
