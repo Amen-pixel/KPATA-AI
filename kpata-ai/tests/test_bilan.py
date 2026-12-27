@@ -26,7 +26,23 @@ def test_le_script_existe():
 
 
 def test_toutes_les_annonces_sont_analysees():
-    assert len(RESULTATS) == 150
+    """Toutes les annonces de data/briefs/ sont analysees, en deux lots.
+
+    1. Les annonces de la Phase 0 (fichiers sans le suffixe `_auto.json`) :
+       il doit y en avoir exactement 150.
+    2. Les annonces produites automatiquement (`*_auto.json`, tache B) : le
+       bilan les analyse aussi, donc leur nombre doit etre exactement celui
+       des annonces contenues dans ces fichiers.
+    """
+    phase0 = [r for r in RESULTATS if not r["fichier"].endswith("_auto.json")]
+    automatiques = [r for r in RESULTATS if r["fichier"].endswith("_auto.json")]
+
+    assert len(phase0) == 150
+
+    attendu_auto = 0
+    for chemin in sorted((RACINE / "data" / "briefs").glob("*_auto.json")):
+        attendu_auto += len(json.loads(chemin.read_text(encoding="utf-8")))
+    assert len(automatiques) == attendu_auto
 
 
 @pytest.mark.parametrize("resultat", RESULTATS, ids=lambda r: f"{r['fichier']}-{r['id']}")
