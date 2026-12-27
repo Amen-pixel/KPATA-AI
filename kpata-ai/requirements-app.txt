@@ -1,0 +1,5 @@
+# Application Kpata AI (Phase 6) :  pip install -r requirements-app.txt
+-r requirements-ml.txt
+pillow>=10.1
+streamlit>=1.39
+# Note vocale et traduction Yorùbá / Hausa : ajouter requirements-phase1.txt
