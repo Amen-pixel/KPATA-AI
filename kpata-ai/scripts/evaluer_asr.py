@@ -93,7 +93,7 @@ def main():
                 ligne = [nom, langue, origine, len(refs), taux_erreur(refs, hyps),
                          taux_erreur(refs, hyps, garder_tons=False),
                          taux_erreur(refs, hyps, unite="caractere"),
-                         chiffres_conserves(refs, hyps)]
+                         chiffres_conserves(refs, hyps, langue)]
                 resultats.append(ligne)
                 details += [[nom, langue, origine, r, h] for r, h in zip(refs, hyps)]
                 print(ligne)

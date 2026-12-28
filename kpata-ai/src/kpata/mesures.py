@@ -3,6 +3,7 @@ import re
 import unicodedata
 
 from .normalisation import normaliser_brief, sans_accent
+from .nombres import en_chiffres
 
 # Une seule erreur sur l'un d'eux rend l'affiche fausse (cahier §7).
 CHAMPS_CRITIQUES = ["phone", "price", "promotion", "start_date", "end_date", "location"]
@@ -72,10 +73,12 @@ def taux_erreur(references, hypotheses, unite="mot", garder_tons=True):
     return erreurs / total if total else 0.0
 
 
-def chiffres_conserves(references, hypotheses):
+def chiffres_conserves(references, hypotheses, langue="francais"):
     """Part des phrases contenant un nombre en chiffres où TOUS ces nombres se
-    retrouvent dans la transcription. None si aucune phrase n'en contient."""
+    retrouvent dans la transcription. None si aucune phrase n'en contient.
+    Avec `langue`, les nombres écrits en mots comptent aussi (D-018)."""
     def nombres(t):
+        t = en_chiffres(t, langue)
         return sorted(re.findall(r"\d+", re.sub(r"(?<=\d)[ .,](?=\d)", "", t)))
     paires = [(nombres(r), nombres(h)) for r, h in zip(references, hypotheses, strict=True)]
     utiles = [r == h for r, h in paires if r]

@@ -26,3 +26,7 @@ Thumbs.db
 
 # Campagnes créées par l application (numéros de téléphone)
 campagnes/
+
+# Phrases NaijaVoices : accès contrôlé, à ne pas publier
+naijavoices*.csv
+comparaison_traduction*.csv

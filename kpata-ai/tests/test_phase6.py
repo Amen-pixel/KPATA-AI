@@ -29,7 +29,7 @@ class FauxOutils:
 
     def extract_business_brief(self, texte, langue, oral=False):
         douteux = {c: self.champs[c] for c in ("phone", "price") if oral}
-        return {c: v for c, v in self.champs.items() if c not in douteux}, douteux
+        return {c: v for c, v in self.champs.items() if c not in douteux}, douteux, {}
 
     def transcribe_audio(self, chemin, langue):
         return "texte"
@@ -154,18 +154,19 @@ def test_enregistrer_garde_une_trace(tmp_path):
 
 def test_un_nombre_change_par_la_traduction_est_redemande():
     pytest.importorskip("sklearn")
-    brief, douteux = outils.extract_business_brief(
+    brief, douteux, lecture = outils.extract_business_brief(
         "Kaya a Kano 5000. 08033011223", "hausa",
         texte_fr="Nouvel arrivage de sacs à Kano, 500 naira. 08033011223.")
     assert "price" in douteux and brief["price"] is None
     assert brief["phone"] == "08033011223"
+    assert any("5000" in a for a in lecture["alertes"])
 
 
 def test_a_l_oral_tous_les_nombres_sont_redemandes():
     pytest.importorskip("sklearn")
     texte = "Je lance mon jus de bissap à Kano, 18 F le verre. 08033011223."
-    ecrit, _ = outils.extract_business_brief(texte)
-    oral, douteux = outils.extract_business_brief(texte, oral=True)
+    ecrit, _, _ = outils.extract_business_brief(texte)
+    oral, douteux, _ = outils.extract_business_brief(texte, oral=True)
     assert ecrit["price"] and ecrit["phone"]
     assert oral["price"] is None and oral["phone"] is None
     assert set(douteux) >= {"price", "phone"}

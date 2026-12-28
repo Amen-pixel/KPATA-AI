@@ -9,8 +9,10 @@ from functools import lru_cache
 from .affiche import FORMATS, PALETTES, TITRES, dessiner
 from .completude import champs_manquants, pret_pour_generation
 from .controle_qualite import valider_campagne
+from .fidelite import alertes, en_boucle
 from .generation_texte import generer_texte_publicitaire
 from .normalisation import normaliser_brief
+from .nombres import en_chiffres, montants
 from .schema import nouveau_brief
 from .validation import valider_brief
 
@@ -20,6 +22,9 @@ MODELE_TRADUCTION = "facebook/nllb-200-distilled-600M"
 CODES = {"yoruba": "yor_Latn", "hausa": "hau_Latn"}
 CONFIANCE_MINI = .5
 CHAMPS_CHIFFRES = ("phone", "price", "promotion", "start_date", "end_date")
+
+CHAMPS_RELUS = ("product", "event_name", "business_name", "business_type", "location",
+                *CHAMPS_CHIFFRES)
 
 QUESTIONS = {
     "intent": "Que voulez-vous annoncer ?",
@@ -32,6 +37,8 @@ QUESTIONS = {
     "phone": "Quel numéro les clients doivent-ils appeler ?",
     "event_name": "Comment s'appelle votre événement ?",
     "business_name ou business_type": "Quel est le nom ou le type de votre commerce ?",
+    "business_name": "Quel est le nom de votre commerce ?",
+    "business_type": "Quel est le type de votre commerce ?",
     "price": "Quel est le prix ?",
     "promotion": "Quelle est la réduction ?",
 }
@@ -71,24 +78,38 @@ def transcribe_audio(chemin, langue):
     return processeur.decode(sortie.argmax(-1)[0]).strip()
 
 
-def traduire_en_francais(texte, langue):
+def traduire_en_francais(texte, langue, sans_repetition=False):
+    """Les nombres écrits en mots passent en chiffres avant la traduction (D-018).
+
+    `sans_repetition` sert à refaire une traduction partie en boucle. Ce n'est pas
+    le réglage normal : il abîmerait un numéro comme 01 00 00 00 00."""
     if langue == "francais":
         return texte
+    texte = en_chiffres(texte, langue)
     tok, modele = _traducteur()
     tok.src_lang = CODES[langue]
-    sortie = modele.generate(**tok(texte, return_tensors="pt", truncation=True),
+    options = {"no_repeat_ngram_size": 3} if sans_repetition else {}
+    sortie = modele.generate(**tok(texte, return_tensors="pt", truncation=True), **options,
                              forced_bos_token_id=tok.convert_tokens_to_ids("fra_Latn"),
                              max_new_tokens=200, num_beams=4)
     return tok.batch_decode(sortie, skip_special_tokens=True)[0]
 
 
 def extract_business_brief(texte, langue="francais", texte_fr=None, oral=False):
-    """Texte -> (brief, {champ douteux: valeur entendue}). Un champ douteux est
-    vidé : on préfère poser la question que garder une information peu sûre.
+    """Texte -> (brief, {champ douteux: valeur entendue}, lecture). Un champ douteux
+    est vidé : on préfère poser la question que garder une information peu sûre.
+    `lecture` = {"francais": texte compris, "alertes": phrases à montrer}.
 
     `oral` : le texte vient d'une note vocale. Tous les nombres sont alors
     douteux, car le modèle vocal en change certains sans le signaler."""
-    texte_fr = texte_fr or traduire_en_francais(texte, langue)
+    if texte_fr is None:
+        texte_fr = traduire_en_francais(texte, langue)
+    lecture = {"alertes": alertes(texte, texte_fr, langue)}
+    suspecte = langue != "francais" and (not texte_fr.strip() or en_boucle(texte_fr))
+    if suspecte and texte_fr.strip():
+        # On retraduit pour proposer quelque chose de lisible, mais l'alerte reste.
+        texte_fr = traduire_en_francais(texte, langue, sans_repetition=True)
+    lecture["francais"] = texte_fr
     champs, confiance = _comprehension().comprendre(texte_fr)
     brief = nouveau_brief(language=langue, **champs)
     douteux = {}
@@ -101,9 +122,20 @@ def extract_business_brief(texte, langue="francais", texte_fr=None, oral=False):
         change = langue != "francais" and nombre not in re.findall(r"\d+", source)
         if nombre and (oral or change):
             douteux[champ] = brief[champ]
+    # Le prix dit par le commerçant a disparu ou changé en français : on le
+    # redemande, même s'il est facultatif, en montrant ce qu'il a vraiment dit.
+    if langue != "francais":
+        gardes = {re.sub(r"\D", "", str(brief[c] or "")) for c in ("price", "promotion")}
+        perdus = [m for m in montants(texte, langue) if str(m) not in gardes]
+        if perdus:
+            douteux["price"] = " ou ".join(map(str, dict.fromkeys(perdus)))
+    # Traduction vide ou en boucle : plus rien n'est sûr, tout est redemandé.
+    if suspecte:
+        douteux["intent"] = None
+        douteux = {c: brief[c] for c in CHAMPS_RELUS if brief[c]} | douteux
     for champ in douteux:
         brief[champ] = None
-    return brief, douteux
+    return brief, douteux, lecture
 
 
 def validate_brief(brief):

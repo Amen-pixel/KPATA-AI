@@ -441,3 +441,45 @@ dans `docs/fiche_donnees.md`.
   n'est pas redemandé : il manque à l'écran de confirmation, où il faut l'ajouter.
 - **Licence** : MMS est en CC-BY-NC 4.0, donc sans usage commercial.
 - **Reste à tester** : la chaîne complète sur de vraies annonces parlées.
+
+## D-018 — Les nombres passent en chiffres avant la traduction
+
+- **Date** : 28 décembre 2026
+- **Auteur** : Zozerigué (tâche d'Eudes, relecture demandée à Eudes)
+- **Statut** : proposé
+- **Mesure** : MMS sur 60 phrases NaijaVoices par langue, choisies par mots-clés
+  (commerce, argent, chiffres). Ce sont des phrases lues, pas des annonces, et
+  certaines ne parlent pas de commerce. Les phrases ne sont pas publiées ici.
+
+  | | Yorùbá | Hausa |
+  | --- | ---: | ---: |
+  | WER | 59 % | 50 % |
+  | WER sans les tons | 39 % | 50 % |
+  | CER | 22 % | 14 % |
+  | Phrases avec un nombre | 7 | 12 |
+  | Tous les nombres exacts | 2 | 1 |
+
+- **Constat** : NLLB déforme les nombres écrits en mots (255 devient 215, une année
+  disparaît) et peut répéter un groupe de mots en boucle.
+- **Décision** :
+  1. `nombres.py` convertit les nombres en mots en chiffres avant la traduction.
+  2. `fidelite.py` compare les nombres avant et après, et repère les boucles et les
+     nombres cassés (« d00 »). Les alertes sont montrées au commerçant.
+  3. Un prix perdu ou changé est redemandé, **même facultatif**. Cela réduit la
+     limite notée en D-017, sauf si la voix elle-même n'a pas donné le nombre.
+  4. Traduction vide ou en boucle : toutes les informations sont redemandées.
+  5. L'application affiche la traduction, pour que le commerçant puisse la relire.
+- **`chiffres_conserves` compte maintenant aussi les nombres en mots.** Sur FLEURS,
+  avec ce calcul, MMS a tous les nombres exacts dans 12 phrases sur 19 en Yorùbá et
+  2 sur 20 en Hausa. `resultats_asr.md` garde l'ancien calcul (chiffres seulement) ;
+  le choix de MMS ne change pas.
+- **Ce que ce contrôle ne voit pas** : un contresens. « Ne joue pas un rôle » est
+  devenu « a joué un rôle » sans aucune alerte.
+- **Limites** : personne dans l'équipe ne parle Yorùbá ni Hausa. Les règles des
+  nombres viennent des règles connues de ces langues et de quelques phrases dont
+  on connaît l'original ; un locuteur doit les relire. Un nombre lu
+  ainsi n'est jamais publié sans que le commerçant le tape.
+- **À vérifier par Amen** : dans `briefs_yoruba_auto.json`, deux annonces ont un
+  nombre en mots différent du nombre entre crochets (la livraison à moto à Ibadan,
+  et le studio photo à Ibadan). Je ne les ai pas modifiées.
+- **Reste à mesurer** : l'effet réel sur NLLB, avec `scripts/comparer_traduction.py`.
