@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
-import { adresseAffiche, Campagne } from './api';
+import { adresseAffiche, Campagne, estExemple, imageExemple } from './api';
 
 /** « Mes affiches » : gardées sur ce téléphone seulement. */
 export type Souvenir = { id: string; nom: string; uri: string };
@@ -18,6 +18,10 @@ export async function lister(): Promise<Souvenir[]> {
 export async function telecharger(c: Campagne, format: string): Promise<string> {
   if (Platform.OS === 'web') return adresseAffiche(c.id, format);
   const f = new File(Paths.cache, `kpata_${format}_${Date.now()}.png`);
+  if (estExemple(c)) {
+    f.write(Uint8Array.from(atob(imageExemple(format)), (x) => x.charCodeAt(0)));
+    return f.uri;
+  }
   return (await File.downloadFileAsync(adresseAffiche(c.id, format), f)).uri;
 }
 

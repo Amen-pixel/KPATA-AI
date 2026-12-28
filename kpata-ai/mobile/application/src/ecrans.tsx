@@ -5,7 +5,7 @@ import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Modal, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { adresse, adresseAffiche, Campagne, changerServeur } from './api';
+import { adresse, adresseAffiche, Campagne, changerServeur, estExemple } from './api';
 import { Bouton, ChoixIntention, Frise, Icone, Lien, Marque, Page, Rond, Saisie, Texte, Titre, Vol } from './composants';
 import { Souvenir, telecharger } from './souvenirs';
 import { C, F, FORMATS, INTENTIONS, NOMS, PROPORTIONS } from './theme';
@@ -39,7 +39,7 @@ export function Accueil(p: { langue: string; choisir: (l: string) => void; parle
             <View style={{ width: rayon, height: rayon, borderRadius: rayon / 2, backgroundColor: C.nuit, alignItems: 'center', justifyContent: 'center' }}><Icone nom="micro" couleur={C.or} taille={rayon * 0.45} /></View>
           </Pressable>
           <Texte fort style={{ fontSize: 21, lineHeight: 27, marginTop: 10 }}>Appuyez et parlez</Texte>
-          <Texte centre>Dites le produit, le prix, le lieu et le jour.</Texte>
+          <Texte centre>{adresse() ? 'Dites le produit, le prix, le lieu et le jour.' : 'Démonstration : vous verrez une affiche d’exemple, pas la vôtre.'}</Texte>
         </View>
       </Page>
       <View style={{ paddingBottom: b.bottom, backgroundColor: C.nuit }}><Frise largeur={width} /></View>
@@ -111,14 +111,14 @@ export function Verifier({ c, quitter, corriger, creer }: { c: Campagne; quitter
   const [photo, setPhoto] = useState<string>();
   const remplis = Object.keys(NOMS).filter((x) => c.brief[x]), vides = Object.keys(NOMS).filter((x) => !c.brief[x]);
   const ouvrir = (x: string) => { setV(c.brief[x] ?? ''); setChamp(x); };
-  const fermer = () => setChamp(null);
+  const fermer = () => setChamp(null), exemple = estExemple(c);
   async function prendrePhoto() {
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 }).catch(() => null);
     if (r && !r.canceled) setPhoto(r.assets[0].uri);
   }
   return (
     <Page fond={C.creme} tete={<Rond icone="retour" nom="Quitter cette annonce" onPress={quitter} />} bas={<Bouton titre="Oui, créer l’affiche" onPress={() => { vibrer(); creer(photo); }} />}>
-      <View style={{ gap: 6 }}><Titre>Tout est juste ?</Titre><Texte>Touchez une ligne pour la corriger.</Texte></View>
+      <View style={{ gap: 6 }}><Titre>Tout est juste ?</Titre>{exemple ? <Demonstration /> : <Texte>Touchez une ligne pour la corriger.</Texte>}</View>
       {c.langue !== 'francais' && c.lecture.source ? (
         <View style={{ gap: 10 }}>
           <View style={s.compris}><Texte petit couleur={C.doux}>Vous avez dit</Texte><Texte>{c.lecture.source}</Texte>
@@ -128,17 +128,17 @@ export function Verifier({ c, quitter, corriger, creer }: { c: Campagne; quitter
       ) : null}
       <View style={s.lignes}>
         {remplis.map((x, i) => (
-          <Pressable key={x} accessibilityRole="button" accessibilityHint="Toucher pour corriger" onPress={() => ouvrir(x)} android_ripple={{ color: C.miel }} style={[s.ligne, i > 0 && { borderTopWidth: 2, borderTopColor: C.creme }]}>
+          <Pressable key={x} disabled={exemple} accessibilityRole={exemple ? undefined : 'button'} accessibilityHint={exemple ? undefined : 'Toucher pour corriger'} onPress={() => ouvrir(x)} android_ripple={{ color: C.miel }} style={[s.ligne, i > 0 && { borderTopWidth: 2, borderTopColor: C.creme }]}>
             <View style={{ flex: 1 }}><Texte petit couleur={C.doux}>{NOMS[x]}</Texte><Texte fort style={{ fontSize: 20, lineHeight: 25 }}>{x === 'intent' ? INTENTIONS[c.brief[x]!][0] : c.brief[x]}</Texte></View>
-            <Icone nom="crayon" couleur={C.doux} taille={21} />
+            {exemple ? null : <Icone nom="crayon" couleur={C.doux} taille={21} />}
           </Pressable>
         ))}
       </View>
-      {vides.length ? <Lien titre="Ajouter une information" onPress={() => setChamp('ajouter')} /> : null}
-      <Pressable accessibilityRole="button" onPress={prendrePhoto} style={s.photo}>
+      {vides.length && !exemple ? <Lien titre="Ajouter une information" onPress={() => setChamp('ajouter')} /> : null}
+      {exemple ? null : <Pressable accessibilityRole="button" onPress={prendrePhoto} style={s.photo}>
         {photo ? <Image source={{ uri: photo }} style={{ width: 42, height: 42, borderRadius: 8 }} accessibilityIgnoresInvertColors /> : <Icone nom="photo" />}
         <Texte fort>{photo ? 'Photo ajoutée. Touchez pour changer.' : 'Ajouter une photo du produit'}</Texte>
-      </Pressable>
+      </Pressable>}
       <Feuille ouverte={champ !== null} fermer={fermer} titre={champ === 'intent' ? 'Que voulez-vous annoncer ?' : champ === 'ajouter' ? 'Que voulez-vous ajouter ?' : NOMS[champ ?? ''] ?? ''}>
         {champ === 'intent' ? <ChoixIntention actuelle={c.brief.intent} choisir={(x) => { fermer(); corriger({ intent: x }); }} />
           : champ === 'ajouter' ? <View style={{ gap: 9 }}>{vides.map((x) => <Bouton key={x} ton="contour" titre={NOMS[x]} onPress={() => ouvrir(x)} />)}</View>
@@ -164,6 +164,10 @@ function Feuille({ ouverte, titre, fermer, children }: { ouverte: boolean; titre
   );
 }
 
+const Demonstration = () => (
+  <View style={s.entendu}><Texte fort>Ceci est un exemple</Texte><Texte>Kpata AI n’est pas encore relié à son IA. Cette annonce n’est pas la vôtre.</Texte></View>
+);
+
 /* 5. Livraison */
 export function Pret({ c, corriger, nouvelle, probleme }: { c: Campagne; corriger: () => void; nouvelle: () => void; probleme: (m: string) => void }) {
   const { width, height } = useWindowDimensions();
@@ -184,8 +188,9 @@ export function Pret({ c, corriger, nouvelle, probleme }: { c: Campagne; corrige
   }
   return (
     <Page fond={C.or} tete={<Marque />} bas={<><Bouton icone="partage" titre={occupe ? 'Un instant…' : 'Partager ou enregistrer'} onPress={partager} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Lien titre="Corriger" onPress={corriger} /><Lien titre="Nouvelle annonce" onPress={nouvelle} /></View></>}>
-      <Titre>{'Votre affiche\nest prête'}</Titre>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>{estExemple(c) ? null : <Lien titre="Corriger" onPress={corriger} />}<Lien titre="Nouvelle annonce" onPress={nouvelle} /></View></>}>
+      <Titre>{estExemple(c) ? 'L’affiche\nd’exemple' : 'Votre affiche\nest prête'}</Titre>
+      {estExemple(c) ? <Demonstration /> : null}
       <FlatList horizontal data={c.formats} keyExtractor={(f) => f} showsHorizontalScrollIndicator={false} snapToInterval={pas} decelerationRate="fast"
         style={{ marginHorizontal: -22, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: (width - carte) / 2, gap: 16, paddingBottom: 10 }}
         onScroll={(e) => setIci(Math.max(0, Math.min(c.formats.length - 1, Math.round(e.nativeEvent.contentOffset.x / pas))))} scrollEventThrottle={32}
@@ -195,7 +200,7 @@ export function Pret({ c, corriger, nouvelle, probleme }: { c: Campagne; corrige
             <View style={{ width: carte, alignItems: 'center', justifyContent: 'center', gap: 9 }}>
               <View style={{ height: haut, justifyContent: 'center' }}><View style={[s.affiche, { width: l, height: l / PROPORTIONS[f] }]}>
                 <ActivityIndicator color={C.nuit} style={StyleSheet.absoluteFill} />
-                <Image source={{ uri: adresseAffiche(c.id, f) + `?v=${c.texte?.length}` }} accessibilityLabel={`Votre affiche, format ${FORMATS[f]}`} style={{ width: '100%', height: '100%', borderRadius: 6 }} /></View></View>
+                <Image source={{ uri: adresseAffiche(c.id, f) + (estExemple(c) ? '' : `?v=${c.texte?.length}`) }} accessibilityLabel={`Votre affiche, format ${FORMATS[f]}`} style={{ width: '100%', height: '100%', borderRadius: 6 }} /></View></View>
               <Texte fort>{FORMATS[f]}</Texte>
             </View>
           );
@@ -246,7 +251,7 @@ export function Serveur({ fini, retour }: { fini: () => void; retour?: () => voi
   return (
     <Clavier><Page fond={C.creme} tete={retour ? <Rond icone="retour" nom="Retour" onPress={retour} /> : <Marque />} bas={<Bouton titre={occupe ? 'J’essaie…' : 'Se connecter'} onPress={() => !occupe && essayer()} />}>
       <Titre petit>Adresse du serveur</Titre>
-      <Texte>Kpata AI fait ses calculs sur un serveur. Collez ici l’adresse donnée par l’équipe.</Texte>
+      <Texte>Kpata AI fait ses calculs sur un serveur. Collez ici l’adresse donnée par l’équipe. Sans adresse, l’application montre un exemple.</Texte>
       <TextInput value={a} onChangeText={setA} accessibilityLabel="Adresse du serveur" placeholder="https://…" placeholderTextColor="#857B6C" autoCapitalize="none" autoCorrect={false} keyboardType="url" onSubmitEditing={essayer} style={s.champ} />
       {erreur ? <View accessibilityLiveRegion="assertive"><Texte fort couleur="#A32D12">{erreur}</Texte></View> : null}
     </Page></Clavier>

@@ -1,0 +1,14 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "node": "22.23.2",
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}

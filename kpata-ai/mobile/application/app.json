@@ -18,7 +18,7 @@
       "expo-asset",
       "expo-sharing",
       ["expo-audio", { "microphonePermission": "Kpata AI utilise le micro pour écouter votre annonce." }],
-      ["expo-image-picker", { "photosPermission": "Kpata AI utilise la photo de votre produit pour l'affiche.", "microphonePermission": false }]
+      ["expo-image-picker", { "photosPermission": "Kpata AI utilise la photo de votre produit pour l'affiche.", "microphonePermission": "Kpata AI utilise le micro pour écouter votre annonce." }]
     ]
   }
 }
