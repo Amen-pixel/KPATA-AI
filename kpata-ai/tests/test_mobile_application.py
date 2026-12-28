@@ -21,5 +21,12 @@ def test_apk_autonome():
 
 def test_exemple_complet():
     e = json.loads((APPLI / "src" / "exemple.json").read_text(encoding="utf-8"))
-    assert (e["verifier"]["etat"], e["prete"]["etat"]) == ("A_CONFIRMER", "LIVREE")
-    assert set(e["images"]) == set(e["prete"]["formats"]) and e["verifier"]["brief"] == e["prete"]["brief"]
+    assert e["etat"] == "A_CONFIRMER" and e["id"] == "exemple" and not e["questions"]
+
+
+def test_les_images_des_motifs_existent():
+    """Une image oubliée empêche de fabriquer l'APK."""
+    import re
+    for source in [APPLI / "App.tsx", *(APPLI / "src").glob("*.tsx")]:
+        for chemin in re.findall(r"require\('([^']+)'\)", source.read_text(encoding="utf-8")):
+            assert (source.parent / chemin).is_file(), f"{source.name} : {chemin}"

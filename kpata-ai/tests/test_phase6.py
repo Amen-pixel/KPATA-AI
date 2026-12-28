@@ -187,3 +187,15 @@ def test_repondre_qu_il_n_y_a_pas_de_prix():
     c.recevoir_audio("note.wav")
     assert c.repondre(phone="0803 301 1223", price=None) == "A_CONFIRMER"
     assert c.brief["price"] is None
+
+
+def test_changer_la_reduction_garde_la_monnaie_du_prix():
+    """« 5 000 naira » devenait « 5 000 » quand la réduction changeait ensuite."""
+    from kpata.orchestrateur import Campagne
+    from kpata.schema import nouveau_brief
+    c = Campagne()
+    c.brief = nouveau_brief(language="francais")
+    c.repondre(intent="promotion", product="pagnes", price="5 000 naira", location="Kano", phone="0803 301 1223")
+    monnaie = c.brief["currency"]
+    c.repondre(promotion="15 %")
+    assert monnaie and c.brief["currency"] == monnaie and str(c.brief["price"]) == "5000"

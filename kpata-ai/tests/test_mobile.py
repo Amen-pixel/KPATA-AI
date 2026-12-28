@@ -117,3 +117,17 @@ def test_l_application_connait_tous_les_champs_et_toutes_les_annonces():
     theme = (Path(serveur.__file__).parent / "application" / "src" / "theme.ts").read_text(encoding="utf-8")
     for nom in (*serveur.VISIBLES, *serveur.INTENTS, *serveur.FORMATS):
         assert f"  {nom}:" in theme or f" {nom}:" in theme, nom
+
+
+def test_reprendre_une_annonce_gardee_sur_le_telephone():
+    from mobile.serveur import app as application
+    from fastapi.testclient import TestClient as Client
+    t = Client(application)
+    c = t.post("/api/campagnes", data={"langue": "francais", "texte": "Moins 20 % sur les sandales à Cotonou samedi. 01 97 00 00 00"}).json()
+    r = t.post("/api/reprendre", json={"langue": "francais", "brief": c["brief"]}).json()
+    assert r["id"] != c["id"] and r["brief"] == c["brief"] and r["etat"] == "A_CONFIRMER"
+    # Le serveur contrôle tout à nouveau : une information manquante est redemandée.
+    r = t.post("/api/reprendre", json={"langue": "francais", "brief": {**c["brief"], "phone": None}}).json()
+    assert r["etat"] == "A_COMPLETER" and any("phone" in q["champs"] for q in r["questions"])
+    assert t.post("/api/reprendre", json={"langue": "xx", "brief": {}}).status_code == 422
+    assert t.post("/api/reprendre", json={"langue": "hausa", "brief": {"secret": "x"}}).status_code == 422

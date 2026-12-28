@@ -24,7 +24,7 @@ sys.path.insert(0, str(RACINE / "src"))
 from kpata.affiche import FORMATS, telephone_lisible  # noqa: E402
 from kpata.generation_texte import _prix  # noqa: E402
 from kpata.orchestrateur import Campagne  # noqa: E402
-from kpata.schema import INTENTS  # noqa: E402
+from kpata.schema import INTENTS, nouveau_brief  # noqa: E402
 
 LANGUES = ("yoruba", "hausa", "francais")
 VISIBLES = ("intent", "product", "event_name", "promotion", "price", "start_date", "end_date",
@@ -111,6 +111,13 @@ def etat(cle, c):
     }
 
 
+def nettoyer(champs):
+    propres = {k: ((v or "").strip()[:200] or None) for k, v in champs.items()}
+    if set(propres) - set(VISIBLES) or propres.get("intent", INTENTS[0]) not in INTENTS:
+        raise HTTPException(422, "Information inconnue.")
+    return propres
+
+
 def executer(action):
     """Une seule demande à la fois, et des erreurs que le commerçant comprend."""
     with travail:
@@ -149,6 +156,18 @@ def creer(langue: str = Form(), texte: str = Form(""), audio: UploadFile | None 
     return etat(garder(c), c)
 
 
+@app.post("/api/reprendre")
+def reprendre(langue: str = Body(), brief: dict[str, str | None] = Body()):
+    """Rouvre une annonce gardée sur le téléphone. Tout est contrôlé comme au premier jour."""
+    propres = nettoyer(brief)
+    if langue not in LANGUES:
+        raise HTTPException(422, "Langue inconnue.")
+    c = Campagne(langue)
+    c.brief = nouveau_brief(language=langue)
+    executer(lambda: c.repondre(**propres))
+    return etat(garder(c), c)
+
+
 @app.get("/api/campagnes/{cle}")
 def lire(cle: str):
     return etat(cle, trouver(cle))
@@ -157,9 +176,7 @@ def lire(cle: str):
 @app.post("/api/campagnes/{cle}/reponses")
 def repondre(cle: str, champs: dict[str, str | None] = Body()):
     c = trouver(cle)
-    propres = {k: ((v or "").strip()[:200] or None) for k, v in champs.items()}
-    if set(propres) - set(VISIBLES) or propres.get("intent", INTENTS[0]) not in INTENTS:
-        raise HTTPException(422, "Information inconnue.")
+    propres = nettoyer(champs)
     executer(lambda: c.repondre(**propres))
     return etat(cle, c)
 
