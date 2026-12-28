@@ -134,6 +134,7 @@ python scripts/chaine_complete.py          # ajouter --texte --voix sur Colab
 python scripts/phase4_bilan.py             # -> docs/resultats_phase4.md
 pip install torch
 python scripts/phase5_deep_learning.py     # -> docs/resultats_phase5.md
+python scripts/mesurer_comprehension.py    # -> docs/resultats_comprehension.md
 ```
 
 | Fichier | Rôle |

@@ -33,6 +33,14 @@ def charger(corpus="source_fr", dossier=DOSSIER):
     return annonces
 
 
+def charger_variees(partie=None):
+    """Les 112 annonces plus parlées (D-021), même forme que `charger`. `partie` :
+    "reglage" ou "test"."""
+    chemin = DOSSIER.parent / "entrainement" / "annonces_variees.json"
+    return [{"id": a["id"], "fichier": "variees", "texte": a["transcript"], "slots": a["slots"], "partie": a["partie"]}
+            for a in json.loads(chemin.read_text(encoding="utf-8")) if partie in (None, a["partie"])]
+
+
 def masquer(texte):
     """Minuscules et chiffres remplacés : le modèle ne doit pas apprendre un
     numéro de téléphone par cœur."""

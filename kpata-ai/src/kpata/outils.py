@@ -10,6 +10,7 @@ from .affiche import FORMATS, PALETTES, TITRES, dessiner
 from .completude import champs_manquants, pret_pour_generation
 from .controle_qualite import valider_campagne
 from .fidelite import alertes, en_boucle, monnaie_changee
+from .lexique import proposer
 from .generation_texte import generer_texte_publicitaire
 from .normalisation import normaliser_brief
 from .nombres import en_chiffres, montants
@@ -117,8 +118,16 @@ def extract_business_brief(texte, langue="francais", texte_fr=None, oral=False):
         texte_fr = traduire_en_francais(texte, langue, sans_repetition=True)
     lecture["francais"] = texte_fr
     champs, confiance = _comprehension().comprendre(texte_fr)
-    brief = nouveau_brief(language=langue, **champs)
     douteux = {}
+    # La traduction perd souvent le produit : on le cherche aussi dans la langue (D-021).
+    if langue != "francais" and champs["intent"] not in ("ouverture", "evenement"):
+        produit, statut = proposer(texte, langue, champs["product"], oral)
+        if statut == "lexique":
+            champs["product"] = produit
+            lecture["alertes"].append(f"Produit lu directement dans votre langue : {produit}. Vérifiez-le.")
+        elif statut == "desaccord":
+            douteux["product"] = produit
+    brief = nouveau_brief(language=langue, **champs)
     if confiance < CONFIANCE_MINI:
         douteux["intent"] = None
     # Un nombre apparu ou changé pendant la traduction n'est pas fiable non plus.

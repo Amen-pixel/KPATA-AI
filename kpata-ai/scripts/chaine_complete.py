@@ -5,7 +5,7 @@
 
 Quatre entrées de plus en plus difficiles, sur les mêmes annonces :
   1. francais  : le texte français écrit par l'équipe ;
-  2. retour    : ce texte traduit puis retraduit (déjà dans le dépôt) ;
+  2. retour    : le texte Yorùbá/Hausa et sa traduction déjà gardée dans le dépôt ;
   3. texte     : le texte Yorùbá/Hausa, traduit maintenant ;
   4. voix      : ce même texte lu par une voix de synthèse, puis transcrit et traduit.
 
@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore")
 from kpata import outils  # noqa: E402
 from kpata.commercant import terminer  # noqa: E402
 from kpata.comprehension import Comprehension  # noqa: E402
-from kpata.corpus import charger, groupes  # noqa: E402
+from kpata.corpus import charger, charger_variees, groupes  # noqa: E402
 from kpata.orchestrateur import Campagne  # noqa: E402
 
 LANGUES = ("yoruba", "hausa")
@@ -51,7 +51,7 @@ def annonces_et_modeles():
     plis = StratifiedGroupKFold(5, shuffle=True, random_state=0).split(y, y, groupes(toutes))
     modele_de = {}
     for train, test in plis:
-        m = Comprehension([toutes[i] for i in train])
+        m = Comprehension([toutes[i] for i in train] + charger_variees())
         modele_de.update({(toutes[i]["fichier"], toutes[i]["id"]): m for i in test})
     for langue in LANGUES:
         chemin = RACINE / "data" / "briefs" / f"briefs_{langue}_auto.json"
@@ -71,11 +71,17 @@ def faire_entendre(langue, texte, dossier, voix={}):
 
 
 def passer(entree, langue, a, dossier):
-    camp = Campagne("francais" if entree in ("francais", "retour") else langue)
+    camp = Campagne("francais" if entree == "francais" else langue)
     if entree == "francais":
         camp.recevoir_texte(a["texte_source_fr"])
     elif entree == "retour":
-        camp.recevoir_texte(a["retro_traduction"])
+        # La traduction déjà faite et gardée dans le dépôt, sans relancer NLLB.
+        normale = outils.traduire_en_francais
+        outils.traduire_en_francais = lambda *_, **__: a["retro_traduction"]
+        try:
+            camp.recevoir_texte(a["transcript"])
+        finally:
+            outils.traduire_en_francais = normale
     elif entree == "texte":
         camp.recevoir_texte(a["transcript"])
     else:
