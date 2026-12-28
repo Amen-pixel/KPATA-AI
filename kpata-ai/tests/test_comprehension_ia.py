@@ -62,6 +62,7 @@ def test_lexique_et_traduction(texte, langue, traduit, attendu):
 
 
 def test_le_desaccord_est_demande_jamais_affiche():
+    pytest.importorskip("sklearn")
     brief, douteux, _ = outils.extract_business_brief(
         "Shinkafa ta dawo Kano, 08133456012", "hausa", "Les savons sont de retour à Kano, 08133456012")
     assert brief["product"] is None
@@ -69,6 +70,7 @@ def test_le_desaccord_est_demande_jamais_affiche():
 
 
 def test_le_produit_du_lexique_est_signale():
+    pytest.importorskip("sklearn")
     brief, _, lecture = outils.extract_business_brief(
         "Shinkafa ta dawo Kano, 08133456012", "hausa", "Il est de retour à Kano, 08133456012")
     assert brief["product"] == "riz"
