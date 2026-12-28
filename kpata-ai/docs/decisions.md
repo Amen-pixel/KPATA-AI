@@ -482,4 +482,23 @@ dans `docs/fiche_donnees.md`.
 - **À vérifier par Amen** : dans `briefs_yoruba_auto.json`, deux annonces ont un
   nombre en mots différent du nombre entre crochets (la livraison à moto à Ibadan,
   et le studio photo à Ibadan). Je ne les ai pas modifiées.
-- **Reste à mesurer** : l'effet réel sur NLLB, avec `scripts/comparer_traduction.py`.
+- **Effet mesuré sur NLLB** (28 décembre, Colab, `scripts/comparer_traduction.py`, 99
+  textes NaijaVoices). Phrases dont tous les nombres sont gardés par la traduction :
+
+  | | Phrases avec un nombre | Avant | Après |
+  | --- | ---: | ---: | ---: |
+  | Yorùbá, vrai texte | 5 | 4 | 5 |
+  | Yorùbá, sortie de MMS | 1 | 0 | 1 |
+  | Hausa, vrai texte | 9 | 6 | 9 |
+  | Hausa, sortie de MMS | 4 | 2 | 4 |
+  | Total | 19 | 12 | 19 |
+
+  C'est un petit échantillon, et le même texte y figure parfois deux fois (vrai texte
+  et MMS). Un nombre mal entendu par MMS reste faux. Une phrase tourne encore en boucle.
+- **La monnaie change parfois alors que le nombre est juste** : 200 nairas deviennent
+  200 livres sterling. `monnaie_changee` le signale et le prix est redemandé. Sur les
+  70 annonces traduites, ce contrôle ne donne aucune fausse alerte.
+- **Limite principale désormais : les produits et les noms propres.** Dans ce même
+  test, NLLB traduit mal des mots de commerce et change des prénoms. Aucun contrôle
+  automatique ne le voit. L'application montre donc aussi le texte d'origine à côté du
+  français, mais un commerçant qui ne lit pas le français ne peut pas vérifier seul.

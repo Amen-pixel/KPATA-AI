@@ -87,6 +87,8 @@ def montrer_lecture(c):
     """Le commerçant voit la traduction : lui seul peut repérer un contresens."""
     if c.langue == "francais" or not c.lecture:
         return
+    st.write("Kpata a entendu ou lu :")
+    st.info(c.lecture["source"])
     st.write("Kpata a compris ceci. La traduction automatique peut se tromper :")
     st.info(c.lecture["francais"] or "Rien : la traduction a échoué.")
     for alerte in c.lecture["alertes"]:

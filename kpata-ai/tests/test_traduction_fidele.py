@@ -5,7 +5,7 @@ pas par un locuteur."""
 import pytest
 
 from kpata import outils
-from kpata.fidelite import alertes, comparer_nombres, en_boucle
+from kpata.fidelite import alertes, comparer_nombres, en_boucle, monnaie_changee
 from kpata.mesures import chiffres_conserves
 from kpata.nombres import en_chiffres, illisibles, montants, nombres
 from kpata.orchestrateur import Campagne
@@ -66,6 +66,23 @@ def test_nombre_change_ou_perdu():
     assert comparer_nombres(source, "Le dollar était à 255 naira.", "yoruba") == ([], [])
     assert alertes("bonjour", "bonjour", "francais") == []
     assert alertes("naira dubu goma", "", "hausa") == ["La traduction est vide."]
+
+
+def test_monnaie_changee():
+    assert monnaie_changee("oní igba náírà", "un sandwich de 200 livres sterling", "yoruba") == "naira"
+    assert monnaie_changee("dubu ɗaya ne", "j'ai gagné 1000 dollars", "hausa") == "dollar"
+    assert monnaie_changee("naira dubu goma", "10 000 nairas", "hausa") is None
+    assert monnaie_changee("5000 FCFA", "5 000 F", "hausa") is None
+    assert monnaie_changee("ìwọn dọ́là sí náírà", "un dollar vaut 255 nairas", "yoruba") is None
+
+
+def test_un_prix_dont_la_monnaie_a_change_est_redemande():
+    pytest.importorskip("sklearn")
+    brief, douteux, lecture = outils.extract_business_brief(
+        "Kaya a Kano naira 5000. 08033011223", "hausa",
+        texte_fr="Nouvel arrivage de sacs à Kano, 5000 F. 08033011223.")
+    assert brief["price"] is None and "price" in douteux
+    assert any("monnaie" in a for a in lecture["alertes"])
 
 
 def test_pas_d_alerte_sur_un_pourcentage_ou_un_jour():

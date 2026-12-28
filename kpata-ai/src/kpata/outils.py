@@ -9,7 +9,7 @@ from functools import lru_cache
 from .affiche import FORMATS, PALETTES, TITRES, dessiner
 from .completude import champs_manquants, pret_pour_generation
 from .controle_qualite import valider_campagne
-from .fidelite import alertes, en_boucle
+from .fidelite import alertes, en_boucle, monnaie_changee
 from .generation_texte import generer_texte_publicitaire
 from .normalisation import normaliser_brief
 from .nombres import en_chiffres, montants
@@ -98,13 +98,14 @@ def traduire_en_francais(texte, langue, sans_repetition=False):
 def extract_business_brief(texte, langue="francais", texte_fr=None, oral=False):
     """Texte -> (brief, {champ douteux: valeur entendue}, lecture). Un champ douteux
     est vidé : on préfère poser la question que garder une information peu sûre.
-    `lecture` = {"francais": texte compris, "alertes": phrases à montrer}.
+    `lecture` = {"source": texte reçu, "francais": texte compris, "alertes": phrases à montrer}.
 
     `oral` : le texte vient d'une note vocale. Tous les nombres sont alors
     douteux, car le modèle vocal en change certains sans le signaler."""
     if texte_fr is None:
         texte_fr = traduire_en_francais(texte, langue)
-    lecture = {"alertes": alertes(texte, texte_fr, langue)}
+    lecture = {"source": texte, "alertes": alertes(texte, texte_fr, langue)}
+    monnaie_fausse = monnaie_changee(texte, texte_fr, langue)
     suspecte = langue != "francais" and (not texte_fr.strip() or en_boucle(texte_fr))
     if suspecte and texte_fr.strip():
         # On retraduit pour proposer quelque chose de lisible, mais l'alerte reste.
@@ -129,6 +130,8 @@ def extract_business_brief(texte, langue="francais", texte_fr=None, oral=False):
         perdus = [m for m in montants(texte, langue) if str(m) not in gardes]
         if perdus:
             douteux["price"] = " ou ".join(map(str, dict.fromkeys(perdus)))
+        elif monnaie_fausse and brief["price"]:
+            douteux["price"] = brief["price"]
     # Traduction vide ou en boucle : plus rien n'est sûr, tout est redemandé.
     if suspecte:
         douteux["intent"] = None
