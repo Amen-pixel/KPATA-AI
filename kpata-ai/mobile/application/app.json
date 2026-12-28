@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Kpata AI",
+    "slug": "kpata-ai",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icone.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F5B014",
+    "platforms": ["android", "ios", "web"],
+    "android": {
+      "package": "bj.kpata.app",
+      "adaptiveIcon": { "foregroundImage": "./assets/icone-avant.png", "backgroundColor": "#F5B014" },
+      "permissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset",
+      "expo-sharing",
+      ["expo-audio", { "microphonePermission": "Kpata AI utilise le micro pour écouter votre annonce." }],
+      ["expo-image-picker", { "photosPermission": "Kpata AI utilise la photo de votre produit pour l'affiche.", "microphonePermission": false }]
+    ]
+  }
+}

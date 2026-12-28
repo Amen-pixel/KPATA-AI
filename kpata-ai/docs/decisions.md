@@ -502,3 +502,48 @@ dans `docs/fiche_donnees.md`.
   test, NLLB traduit mal des mots de commerce et change des prénoms. Aucun contrôle
   automatique ne le voit. L'application montre donc aussi le texte d'origine à côté du
   français, mais un commerçant qui ne lit pas le français ne peut pas vérifier seul.
+
+## D-019 — Bilan des Phases 4 et 5
+
+- **Date** : 28 décembre 2026
+- **Auteur** : Zozerigué
+- **Statut** : proposé
+- **Phase 5** : un MLP (PyTorch) comparé aux modèles classiques sur les mêmes
+  découpages. Il ne les bat dans aucune des trois langues (français : 0,60 contre 0,67
+  de macro-F1). Avec 26 à 150 annonces, ce résultat est attendu : on garde la
+  régression logistique dans l'application. Côté voix, le modèle pré-entraîné MMS est
+  retenu (D-017), sans réentraînement.
+- **Phase 4** : les cinq étages du cahier sont mesurés par langue, sauf la note
+  humaine (grille prête, à faire remplir) et les vraies annonces parlées.
+- **Commerçant simulé** (`commercant.py`) : il connaît la vraie annonce, répond aux
+  questions et corrige l'écran. On compte ce qu'il a dû faire.
+- **Constat** : après un aller-retour par la langue, le lieu et le téléphone
+  survivent, mais **le produit presque jamais** (0 sur 15 en Yorùbá, 3 sur 26 en Hausa,
+  comparaison exacte).
+- **Défaut trouvé et corrigé** : quand Kpata se trompait de type d'annonce, il posait
+  une question sans rapport et le commerçant restait bloqué. Le type peut maintenant
+  être changé dès l'écran des questions.
+- **Exception à D-011** : `chaine_complete.py --voix` utilise MMS-TTS pour vérifier que
+  la chaîne va au bout. Ces audios sans chiffres ne sont ni gardés ni ajoutés au jeu de
+  données.
+
+## D-020 — Une application mobile Expo, Android d'abord
+
+- **Date** : 28 décembre 2026
+- **Auteur** : Zozerigué (tâche d'Eudes)
+- **Statut** : proposé
+- **Décision** : l'application du commerçant est faite avec **Expo (React Native)** et
+  s'essaie avec **Expo Go**. L'application Streamlit reste pour les tests de l'équipe.
+- **Version** : SDK 58, celle d'Expo Go sur le Play Store en décembre 2026. Il passera
+  au SDK 59 début janvier 2027 : il faudra mettre le projet à jour à ce moment-là.
+- **Pourquoi un serveur** : les modèles de voix et de traduction pèsent plus de 6 Go.
+  Ils ne tiennent pas dans un téléphone. Sans internet, l'application s'ouvre mais ne
+  peut pas créer d'affiche.
+- **Vie privée** : la note vocale est effacée du serveur dès qu'elle est transcrite. Les
+  campagnes y restent au plus deux heures, en mémoire. « Mes affiches » est gardé sur le
+  téléphone seulement.
+- **À trancher par l'équipe** : où héberger le serveur, avec quel budget, et comment
+  limiter l'accès. Il n'y a pas encore de compte utilisateur ni de limite de demandes.
+- **Pas encore testé** : un vrai téléphone, et les vrais modèles derrière l'application.
+- **Rappel** : MMS et NLLB sont non commerciaux. Il faudra les remplacer avant tout
+  usage payant.
