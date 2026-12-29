@@ -1,11 +1,16 @@
 """Génération de textes publicitaires français à partir d'un brief validé."""
+import re
 from collections.abc import Mapping
 
 from .completude import champs_manquants, pret_pour_generation
-from .normalisation import normaliser_brief
+from .normalisation import normaliser_brief, sans_accent
 from .schema import CHAMPS
 from .validation import valider_brief
 
+# Champs qui, s'ils sont dans le brief, doivent TOUJOURS se retrouver dans le
+# texte. En oublier un en silence est une erreur, comme en inventer un.
+CHAMPS_A_CONSERVER = ["business_name", "event_name", "product", "promotion", "price",
+                      "start_date", "end_date", "location", "phone"]
 SYMBOLES_DEVISE = {"XOF": "F CFA", "NGN": "₦"}
 
 
@@ -21,6 +26,21 @@ def _prix(brief):
     montant = f"{prix:,}".replace(",", " ") if isinstance(prix, int) else str(prix)
     devise = SYMBOLES_DEVISE.get(_texte(brief, "currency"))
     return f"{montant} {devise}" if devise else montant
+
+
+def champs_oublies(brief, texte):
+    """Champs renseignés dans le brief normalisé mais absents du texte.
+
+    Premier contrôle qualité : on compare le texte produit au brief d'origine.
+    """
+    cible = sans_accent(texte)
+    oublies = []
+    for champ in CHAMPS_A_CONSERVER:
+        valeur = _prix(brief) if champ == "price" else _texte(brief, champ)
+        if valeur and not re.search(r"(?<!\w)" + re.escape(sans_accent(valeur)) + r"(?!\w)",
+                                    cible):
+            oublies.append(champ)
+    return oublies
 
 
 def _dates(brief):
@@ -59,7 +79,7 @@ def _contenu(brief):
         details = [_dates(brief)]
     elif intention == "lancement":
         titre = "NOUVEAUTÉ"
-        accroche = f"{produit} fait son entrée dans notre offre."
+        accroche = f"À découvrir : {produit}."
         details = []
         if prix:
             details.append(f"Prix : {prix}.")
@@ -74,11 +94,11 @@ def _contenu(brief):
         details = []
     elif intention == "restock":
         titre = "DE RETOUR"
-        accroche = f"{produit} est de nouveau disponible."
+        accroche = f"De nouveau disponible : {produit}."
         details = [f"Prix : {prix}." if prix else None]
     else:
         titre = "NOS SERVICES"
-        accroche = f"Découvrez notre offre de {produit}."
+        accroche = f"À votre service : {produit}."
         details = [f"Prix : {prix}." if prix else None]
 
     ton = _texte(brief, "tone")
@@ -94,10 +114,29 @@ def _contenu(brief):
         lignes.append(nom)
     lignes.extend((titre, accroche))
     lignes.extend(detail for detail in details if detail)
+    lignes.extend(_complements(brief, "\n".join(lignes)))
     if ton in signatures:
         lignes.append(signatures[ton])
     lignes.extend((f"Lieu : {brief['location']}", f"Contact : {brief['phone']}"))
     return "\n".join(lignes)
+
+
+def _complements(brief, texte):
+    """Lignes pour les informations données par le commerçant que le modèle de
+    son intention ne prévoit pas (ex. : le prix du pain dans une ouverture)."""
+    oublies = champs_oublies(brief, texte)
+    lignes = []
+    if "product" in oublies:
+        lignes.append(f"À découvrir : {_texte(brief, 'product')}.")
+    if "promotion" in oublies:
+        lignes.append(f"Réduction : {_texte(brief, 'promotion')}.")
+    if "price" in oublies:
+        lignes.append(f"Prix : {_prix(brief)}.")
+    if "start_date" in oublies or "end_date" in oublies:
+        lignes.append(_dates(brief))
+    if "event_name" in oublies:
+        lignes.append(f"Événement : {_texte(brief, 'event_name')}.")
+    return lignes
 
 
 def generer_texte_publicitaire(brief: Mapping[str, object]) -> str:
@@ -121,4 +160,8 @@ def generer_texte_publicitaire(brief: Mapping[str, object]) -> str:
         manquants = ", ".join(str(champ) for champ in champs_manquants(normalise))
         raise ValueError(f"brief incomplet : {manquants}")
 
-    return _contenu(normalise)
+    texte = _contenu(normalise)
+    oublies = champs_oublies(normalise, texte)
+    if oublies:
+        raise RuntimeError(f"texte refusé, information perdue : {', '.join(oublies)}")
+    return texte

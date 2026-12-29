@@ -124,17 +124,6 @@
     ]
   },
   {
-    "id": 10,
-    "texte_source_fr": "Prix cassés sur les ignames à Ilorin, venez vite. 08123456004.",
-    "retro_traduction": "Venez à Ilorin et arrivez en toute hâte. 08123456004.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ẹ wá sí Ilorin, ẹ tètè dé. 08123456004.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456004 -> None"
-    ]
-  },
-  {
     "id": 11,
     "texte_source_fr": "Moins 25% sur les chaussures ce samedi. +234 809 444 5566.",
     "retro_traduction": "Plus de 25 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent, plus de 20 pour cent.",
@@ -177,17 +166,6 @@
     ]
   },
   {
-    "id": 14,
-    "texte_source_fr": "Samedi uniquement, le riz jollof est à ₦2000 à Ibadan. 08123456006.",
-    "retro_traduction": "Le samedi seulement, le riz jollof était disponible en 2000 à Ibadan. 08123456006.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ní ọjọ́ Sátidé nìkan, ìrẹsì jollof wà ní 2000 ní Ibadan. 08123456006.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456006 -> None"
-    ]
-  },
-  {
     "id": 15,
     "texte_source_fr": "Du vendredi au dimanche seulement, moins 15% sur la couture à Abeokuta. +234 806 666 7788.",
     "retro_traduction": "Du vendredi au dimanche seulement, il a diminué de 15% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à 100% à",
@@ -217,17 +195,6 @@
     ]
   },
   {
-    "id": 18,
-    "texte_source_fr": "Je lance mon jus de bissap à Lagos, 300 naira le verre. 08123456008.",
-    "retro_traduction": "Je vais envoyer mon Bissap à Lagos, au prix de 300 naira. 08123456008.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Èmi yóò fi omi Bissap mi ránṣẹ́ sí ìlú Lagos, 300 naira ni ìgò náà. 08123456008.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456008 -> None"
-    ]
-  },
-  {
     "id": 20,
     "texte_source_fr": "Je lance mes cours d'informatique à Porto-Novo, 10 mille F le mois. 0197111003.",
     "retro_traduction": "J'enseignais l'informatique à Porto-Novo et je gagnais 10 000 francs français.",
@@ -238,61 +205,6 @@
       "téléphone 0197111003 absent de la traduction",
       "prix 10000 absent de la traduction",
       "phone change apres retro-traduction : +2290197111003 -> None"
-    ]
-  },
-  {
-    "id": 21,
-    "texte_source_fr": "Je lance une nouvelle gamme de savons à Abeokuta. 08123456009.",
-    "retro_traduction": "Je suis en train d'élaborer une nouvelle information sur les connexions à Abeokuta. 08123456009.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Mo ti ń ṣe ìsọfúnni tuntun nípa sápọn ní ìlú Abeokuta. 08123456009.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456009 -> None"
-    ]
-  },
-  {
-    "id": 23,
-    "texte_source_fr": "Mon salon de coiffure ouvre samedi à Lagos. Les tresses sont à 3 500 naira. 08123456010.",
-    "retro_traduction": "Mon cabinet de coiffure a ouvert samedi à Lagos. Les coiffures sont de 3 500 naira. 08123456010.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ile-iṣẹ irun ori mi ti ṣii ni ọjọ Satidee ni Lagos. Awọn irun ori ni 3,500 naira. 08123456010.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456010 -> None"
-    ]
-  },
-  {
-    "id": 25,
-    "texte_source_fr": "J'ouvre une boutique de téléphones à Kétou lundi. 0196111004.",
-    "retro_traduction": "Je suis en train d'ouvrir un magasin téléphonique à Kétou le lundi. 0196111004.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Mo ń ṣí ilé ìtajà tẹlifóònù ní Kétou ní ọjọ́ Monday. 0196111004.",
-    "raisons": [
-      "phone change apres retro-traduction : +2290196111004 -> None"
-    ]
-  },
-  {
-    "id": 26,
-    "texte_source_fr": "Mon restaurant ouvre bientôt à Osogbo. 08123456011.",
-    "retro_traduction": "Mon restaurant ouvrira bientôt à Osogbo. 08123456011.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ilé oúnjẹ mi yóò ṣí ní Osogbo láìpẹ́. 08123456011.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456011 -> None"
-    ]
-  },
-  {
-    "id": 27,
-    "texte_source_fr": "J'ouvre ma boutique la semaine prochaine, venez. 08123456012.",
-    "retro_traduction": "Je vais ouvrir mon magasin la semaine prochaine, venez. 08123456012.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Èmi yóò ṣí ilé ìtajà mi lọ́sẹ̀ tó ń bọ̀, ẹ wá. 08123456012.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456012 -> None"
     ]
   },
   {
@@ -307,17 +219,6 @@
     ]
   },
   {
-    "id": 29,
-    "texte_source_fr": "Grande braderie dimanche au marché d'Ibadan. 08123456013.",
-    "retro_traduction": "Un grand magasin le dimanche au marché d'Ibadan. 08123456013.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ilé ìtajà ńlá kan lọ́jọ́ Sunday ní ọjà Ibadan. 08123456013.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456013 -> None"
-    ]
-  },
-  {
     "id": 31,
     "texte_source_fr": "Fête de fin d'année dans mon école à Porto-Novo, le 20 décembre. 0197111005.",
     "retro_traduction": "Fête de fin d'année à Porto-Novo, le 20 décembre.",
@@ -327,28 +228,6 @@
     "raisons": [
       "téléphone 0197111005 absent de la traduction",
       "phone change apres retro-traduction : +2290197111005 -> None"
-    ]
-  },
-  {
-    "id": 32,
-    "texte_source_fr": "On organise une fête chez moi à Lagos, venez nombreux. 08123456014.",
-    "retro_traduction": "Nous avons organisé une fête chez moi à Lagos. Venez ici. 08123456014.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "A ti ṣe ayẹyẹ kan nílé mi nílùú Lagos, ẹ wá pọ̀. 08123456014.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456014 -> None"
-    ]
-  },
-  {
-    "id": 33,
-    "texte_source_fr": "Journée spéciale le 30 février à Ibadan. +234 807 161 7181.",
-    "retro_traduction": "Une journée spéciale à Ibadan le 30 février. +234 807 161 7181.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ọjọ́ àkànṣe ní Ibadan ní February 30. +234 807 161 7181.",
-    "raisons": [
-      "start_date change apres retro-traduction : 30 février -> None"
     ]
   },
   {
@@ -383,7 +262,6 @@
     "traduction": "Ounjẹ tuntun ti o de Porto-Novo, 20 ẹgbẹrun F ni apo. 0196111006.",
     "raisons": [
       "prix 20000 absent de la traduction",
-      "phone change apres retro-traduction : +2290196111006 -> None",
       "price change apres retro-traduction : 20000 -> None"
     ]
   },
@@ -399,50 +277,6 @@
       "prix 500 absent de la traduction",
       "phone change apres retro-traduction : +2348123456017 -> None",
       "price change apres retro-traduction : 500 -> None"
-    ]
-  },
-  {
-    "id": 39,
-    "texte_source_fr": "J'ai reçu de la marchandise à Oyo. 08123456018.",
-    "retro_traduction": "J'ai reçu un bagage à Oyo. 08123456018.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Mo gba ẹrù kan ní Oyo. 08123456018.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456018 -> None"
-    ]
-  },
-  {
-    "id": 41,
-    "texte_source_fr": "Mon studio photo à Ibadan fait les photos d'identité, 1 500 naira. 08123456019.",
-    "retro_traduction": "Mon bureau d'attente à Ibadan publie 1 500 images d'informations. 08123456019.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ilé ìfojúsọ́nà mi ní Ibadan ń ṣe àwọn fọ́tò ìsọfúnni, ẹ̀ẹ́dẹ́gbẹ̀ta [1,500] náírà. 08123456019.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456019 -> None"
-    ]
-  },
-  {
-    "id": 43,
-    "texte_source_fr": "Mon cybercafé fait la photocopie à 50 naira la page, à Osogbo. 08123456020.",
-    "retro_traduction": "Ma boutique en ligne publie une copie de cette page à 50 nairais à Osogbo. 08123456020.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Ilé ìtajà orí Íńtánẹ́ẹ̀tì mi ń ṣe àdàkọ ojúewé náà ní àádọ́ta [50] naira ní Osogbo. 08123456020.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456020 -> None"
-    ]
-  },
-  {
-    "id": 44,
-    "texte_source_fr": "Je fais la couture sur mesure à Kétou. 0197111007.",
-    "retro_traduction": "Je fabrique des vêtements à Kétou. 0197111007.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Mo máa ń ṣe aṣọ tí wọ́n bá ṣe ní Kétou. 0197111007.",
-    "raisons": [
-      "phone change apres retro-traduction : +2290197111007 -> None"
     ]
   },
   {
@@ -469,28 +303,6 @@
     ]
   },
   {
-    "id": 47,
-    "texte_source_fr": "Je propose mes services, appelez-moi au 08123456022.",
-    "retro_traduction": "J'ai l'occasion de vous aider, contactez-moi au 08123456022.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Mo ní àǹfààní láti ràn yín lọ́wọ́, ẹ kàn sí mi lórí fóònù 08123456022.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456022 -> None"
-    ]
-  },
-  {
-    "id": 49,
-    "texte_source_fr": "Le ciment est revenu à Ilorin, ₦5200 le sac. 08123456023.",
-    "retro_traduction": "Smith est retourné à Ilorin, le sac est 5200. 08123456023.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "yoruba",
-    "traduction": "Símẹ́ẹ̀tì ti padà sí Ilorin, 5200 ni àpò náà. 08123456023.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348123456023 -> None"
-    ]
-  },
-  {
     "id": 50,
     "texte_source_fr": "Mon maquis ouvre le 1er novembre à Sakété, le plat est à 1 500 F. 0196111008.",
     "retro_traduction": "Ma boutique ouvrira le 11 novembre à Sakété, et le restaurant est situé au 1500 F. 0196111008.",
@@ -498,19 +310,7 @@
     "langue": "yoruba",
     "traduction": "Ilé ìtajà mi yóò ṣí ní ọjọ́ kọkànlá oṣù kọkànlá oṣù kọkànlá ní ìlú Sakété, ibi tí wọ́n ti ń ṣe oúnjẹ náà sì wà ní ibi tí wọ́n ti ń pè é ní 1500 F. 0196111008.",
     "raisons": [
-      "phone change apres retro-traduction : +2290196111008 -> None",
       "start_date change apres retro-traduction : 1 novembre -> None"
-    ]
-  },
-  {
-    "id": 2,
-    "texte_source_fr": "Moins 25% sur les sacs de ciment à Kano cette semaine. 08133456001.",
-    "retro_traduction": "Moins de 25% des sacs de béton à Kano cette semaine. 08133456001.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Kasa da kashi 25 cikin 100 a cikin jakunkunan siminti a Kano a wannan makon. 08133456001.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456001 -> None"
     ]
   },
   {
@@ -523,41 +323,7 @@
     "raisons": [
       "prix 6500 absent de la traduction",
       "réduction 1500 absent de la traduction",
-      "phone change apres retro-traduction : +22796301001 -> None",
       "promotion change apres retro-traduction : -1500 F -> None"
-    ]
-  },
-  {
-    "id": 4,
-    "texte_source_fr": "Moins 15% sur le mil au marché de Zinder. 92 30 10 02.",
-    "retro_traduction": "Moins de 15% par kilomètre sur le marché de Zinder. 92 30 10 02.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Kasa da kashi 15 cikin 100 a kan mil a kasuwar Zinder. 92 30 10 02.",
-    "raisons": [
-      "phone change apres retro-traduction : +22792301002 -> None"
-    ]
-  },
-  {
-    "id": 6,
-    "texte_source_fr": "Pour la Tabaski, moins 20% sur les moutons à Kano. 08133456002.",
-    "retro_traduction": "Pour Tabaski, 20% sur les moutons à Kano. 08133456002.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ga Tabaski, kashi 20 cikin dari a kan tumaki a Kano. 08133456002.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456002 -> None"
-    ]
-  },
-  {
-    "id": 7,
-    "texte_source_fr": "Moins 10% sur le lait caillé à Niamey. 97 30 10 03.",
-    "retro_traduction": "Une diminution de 10% du lait cultivé à Niamey. 97 30 10 03.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ƙarƙashin kashi 10 cikin 100 a kan madarar da aka shuka a Niamey. 97 30 10 03.",
-    "raisons": [
-      "phone change apres retro-traduction : +22797301003 -> None"
     ]
   },
   {
@@ -573,39 +339,6 @@
     ]
   },
   {
-    "id": 10,
-    "texte_source_fr": "Prix cassés sur le riz à Tahoua, venez vite. 93 30 10 04.",
-    "retro_traduction": "Le prix du riz à Tahoua, venez immédiatement. 93 30 10 04.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Farashin shinkafa a Tahoua, ku zo nan da nan. 93 30 10 04.",
-    "raisons": [
-      "phone change apres retro-traduction : +22793301004 -> None"
-    ]
-  },
-  {
-    "id": 11,
-    "texte_source_fr": "Moins 25% sur les chaussures samedi. 08133456003.",
-    "retro_traduction": "25% sur les chaussures le samedi. 08133456003.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Kashi 25% a kan takalma a ranar Asabar. 08133456003.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456003 -> None"
-    ]
-  },
-  {
-    "id": 13,
-    "texte_source_fr": "Du 15 au 20 octobre seulement, moins 40% sur les valises à Kaduna. 08133456004.",
-    "retro_traduction": "Du 15 au 20 octobre seulement, les sacs ont été réduits de 40% à Kaduna. 08133456004.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Daga ranar 15 zuwa 20 ga watan Oktoba ne kawai, an rage kashi 40 cikin ɗari a cikin jakunkuna a Kaduna. 08133456004.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456004 -> None"
-    ]
-  },
-  {
     "id": 15,
     "texte_source_fr": "Du vendredi au dimanche seulement, moins 15% sur la coiffure à Niamey. 91 30 10 05.",
     "retro_traduction": "Du vendredi au dimanche seulement, le nombre de cheveux coupés à Niamey a diminué de 15%.",
@@ -615,72 +348,6 @@
     "raisons": [
       "téléphone 91301005 absent de la traduction",
       "phone change apres retro-traduction : +22791301005 -> None"
-    ]
-  },
-  {
-    "id": 16,
-    "texte_source_fr": "Deux jours seulement, moins 20% sur les meubles à Zinder. 94 30 10 06.",
-    "retro_traduction": "En seulement deux jours, 20 pour cent des meubles ont été achetés à Zinder. 94 30 10 06.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Kwanaki biyu kawai, kashi 20 cikin ɗari a kan kayan daki a Zinder. 94 30 10 06.",
-    "raisons": [
-      "phone change apres retro-traduction : +22794301006 -> None"
-    ]
-  },
-  {
-    "id": 17,
-    "texte_source_fr": "Offre limitée sur les téléphones à Sokoto. 08133456005.",
-    "retro_traduction": "L'offre est limitée sur les téléphones Sokoto. 08133456005.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Akwai iyakantaccen tayin a kan wayoyin Sokoto. 08133456005.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456005 -> None"
-    ]
-  },
-  {
-    "id": 18,
-    "texte_source_fr": "Je lance mon jus de tamarin à Niamey, 200 F le sachet. 98 30 10 07.",
-    "retro_traduction": "J'ai versé du jus de tamaris à Niamey et j'ai versé 200 livres dans un sac. 98 30 10 07.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Na zuba ruwan 'ya'yan itacen tamarin a Niamey, na zuba 200 F a cikin jakar. 98 30 10 07.",
-    "raisons": [
-      "phone change apres retro-traduction : +22798301007 -> None"
-    ]
-  },
-  {
-    "id": 20,
-    "texte_source_fr": "Je lance mes cours de couture à Maradi, 8 mille F le mois. 90 30 10 08.",
-    "retro_traduction": "J'ai commencé à étudier la peinture à Maradi, 8 000 francs par mois. 90 30 10 08.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Na fara karatun zanen zanen zanen a Maradi, F8,000 a wata. 90 30 10 08.",
-    "raisons": [
-      "phone change apres retro-traduction : +22790301008 -> None"
-    ]
-  },
-  {
-    "id": 21,
-    "texte_source_fr": "Je lance une nouvelle gamme de parfums à Kaduna. 08133456006.",
-    "retro_traduction": "Je lance une nouvelle variété de parfums à Kaduna. 08133456006.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ina kaddamar da sabon salo na turare a Kaduna. 08133456006.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456006 -> None"
-    ]
-  },
-  {
-    "id": 22,
-    "texte_source_fr": "Je lance un nouveau produit, appelez-moi. 95 30 10 09.",
-    "retro_traduction": "Je lance quelque chose de nouveau, appelez-moi. 95 30 10 09.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ina kaddamar da wani sabon abu, ku kira ni. 95 30 10 09.",
-    "raisons": [
-      "phone change apres retro-traduction : +2290195301009 -> None"
     ]
   },
   {
@@ -698,83 +365,6 @@
     ]
   },
   {
-    "id": 24,
-    "texte_source_fr": "Ma pharmacie ouvre le 2 novembre à Zinder. 96 30 10 10.",
-    "retro_traduction": "Le 2 novembre, ma pharmacie ouvrira à Zinder. 96 30 10 10.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "A ranar 2 ga watan Nuwamba, shagon shan magani na zai buɗe a birnin Zinder. 96 30 10 10.",
-    "raisons": [
-      "phone change apres retro-traduction : +22796301010 -> None"
-    ]
-  },
-  {
-    "id": 25,
-    "texte_source_fr": "J'ouvre une boutique de téléphones à Katsina lundi. 08133456007.",
-    "retro_traduction": "Je suis en train d'ouvrir un magasin téléphonique à Katsina lundi. 08133456007.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ina bude kantin sayar da wayoyi a Katsina a ranar Litinin. 08133456007.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456007 -> None"
-    ]
-  },
-  {
-    "id": 26,
-    "texte_source_fr": "Mon atelier de menuiserie ouvre bientôt à Dosso. 94 30 10 11.",
-    "retro_traduction": "Mon établissement commercial ouvrira bientôt ses portes à Dosso. 94 30 10 11.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Gidan sana'ata zai buɗe nan ba da daɗewa ba a Dosso. 94 30 10 11.",
-    "raisons": [
-      "phone change apres retro-traduction : +22794301011 -> None"
-    ]
-  },
-  {
-    "id": 27,
-    "texte_source_fr": "J'ouvre mon commerce la semaine prochaine, venez. 08133456008.",
-    "retro_traduction": "Je vais ouvrir ma boutique la semaine prochaine. Venez. 08133456008.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ina bude kasuwancina a mako mai zuwa. Ku zo. 08133456008.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456008 -> None"
-    ]
-  },
-  {
-    "id": 29,
-    "texte_source_fr": "Grande braderie dimanche au marché de Maradi. 92 30 10 12.",
-    "retro_traduction": "Assemblée générale au marché de Maradi le dimanche. 92 30 10 12.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Babban taro a kasuwar Maradi a ranar Lahadi. 92 30 10 12.",
-    "raisons": [
-      "phone change apres retro-traduction : +22792301012 -> None"
-    ]
-  },
-  {
-    "id": 30,
-    "texte_source_fr": "Course de chevaux le 14 mars à Katsina. 08133456009.",
-    "retro_traduction": "Une course de chevaux à Katsina le 14 mars, 08133456009.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Gasar dawakai a Katsina a ranar 14 ga Maris, 08133456009.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456009 -> None"
-    ]
-  },
-  {
-    "id": 31,
-    "texte_source_fr": "Fête de fin d'année dans mon école à Niamey, le 20 décembre. 97 30 10 13.",
-    "retro_traduction": "La célébration de la fin de l'année scolaire à Niamey, le 20 décembre. 97 30 10 13.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Bikin Ƙarshen Shekara a makarantarmu a Niamey, ranar 20 ga Disamba. 97 30 10 13.",
-    "raisons": [
-      "phone change apres retro-traduction : +22797301013 -> None"
-    ]
-  },
-  {
     "id": 32,
     "texte_source_fr": "On organise une fête chez moi à Tahoua, venez nombreux. 93 30 10 14.",
     "retro_traduction": "Nous organisons un festin chez moi à Tahoua.",
@@ -783,18 +373,6 @@
     "traduction": "Muna shirya wani biki a gidana a Tahoua, ku zo da yawa. 93 30 10 14.",
     "raisons": [
       "phone change apres retro-traduction : +22793301014 -> None"
-    ]
-  },
-  {
-    "id": 33,
-    "texte_source_fr": "Journée spéciale le 32 mars à Kano. 08133456010.",
-    "retro_traduction": "Journée spéciale le 32 mars à Kano. 08133456010.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Rana ta musamman a ranar 32 ga watan Maris a Kano. 08133456010.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456010 -> None",
-      "start_date change apres retro-traduction : 32 mars -> None"
     ]
   },
   {
@@ -808,127 +386,6 @@
       "téléphone 91301015 absent de la traduction",
       "prix 12000 absent de la traduction",
       "phone change apres retro-traduction : +22791301015 -> None"
-    ]
-  },
-  {
-    "id": 36,
-    "texte_source_fr": "Le gaz est revenu dans mon dépôt à Kaduna, ₦4500 la bouteille. 08133456011.",
-    "retro_traduction": "L'essence est revenue d'un magasin à Kaduna, 4500 pour la bouteille. 08133456011.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Gas ya dawo daga kantina a Kaduna, 4500 ga kwalban. 08133456011.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456011 -> None"
-    ]
-  },
-  {
-    "id": 37,
-    "texte_source_fr": "Nouvel arrivage d'engrais à Dosso, 15 000 F le sac. 90 30 10 16.",
-    "retro_traduction": "Une nouvelle entrée de pétrole à Dosso, 15 000 francs dans un sac. 90 30 10 16.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Sabuwar shigowar man fetur a Dosso, F 15,000 a cikin jakar. 90 30 10 16.",
-    "raisons": [
-      "phone change apres retro-traduction : +22790301016 -> None"
-    ]
-  },
-  {
-    "id": 38,
-    "texte_source_fr": "Les cahiers sont de nouveau disponibles, 500 naira. 08133456012.",
-    "retro_traduction": "Les certificats ont été récupérés, 500 naira. 08133456012.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "An sake samun takardun shaida, naira 500. 08133456012.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456012 -> None"
-    ]
-  },
-  {
-    "id": 40,
-    "texte_source_fr": "Je suis électricien à Kano, j'installe et je répare. 08133456013.",
-    "retro_traduction": "Je suis électricien à Kano, en réparation et réparation. 08133456013.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ni masanin wutar lantarki ne a Kano, ina yin gyare-gyare da gyare-gyare. 08133456013.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456013 -> None"
-    ]
-  },
-  {
-    "id": 42,
-    "texte_source_fr": "Je fais le transfert d'argent et le retrait à Zinder. 95 30 10 17.",
-    "retro_traduction": "J'envoie et j'envoie de l'argent à Zinder. 95 30 10 17.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ina canja wurin kudi da kuma karbar kudi zuwa Zinder. 95 30 10 17.",
-    "raisons": [
-      "phone change apres retro-traduction : +2290195301017 -> None"
-    ]
-  },
-  {
-    "id": 43,
-    "texte_source_fr": "Mon cybercafé fait la photocopie à 25 F la page, à Niamey. 98 30 10 18.",
-    "retro_traduction": "Mon magasin en ligne en fait une copie à 25 F par page, à Niamey. 98 30 10 18.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Gidan shagon yanar gizo na yana yin kwafin a 25 F a shafi, a Niamey. 98 30 10 18.",
-    "raisons": [
-      "phone change apres retro-traduction : +22798301018 -> None"
-    ]
-  },
-  {
-    "id": 44,
-    "texte_source_fr": "Je répare les motos à Maradi. 96 30 10 19.",
-    "retro_traduction": "Je réparais des motos à Maradi. 96 30 10 19.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ina gyara babura a Maradi. 96 30 10 19.",
-    "raisons": [
-      "phone change apres retro-traduction : +22796301019 -> None"
-    ]
-  },
-  {
-    "id": 45,
-    "texte_source_fr": "Je suis plombier à Katsina, j'intervien chez vous. 08133456014.",
-    "retro_traduction": "Je suis plombier à Katsina, je vais vous parler à la maison. 08133456014.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ni mai aikin famfo ne a Katsina, zan yi magana da ku a gida. 08133456014.",
-    "raisons": [
-      "phone change apres retro-traduction : +2348133456014 -> None"
-    ]
-  },
-  {
-    "id": 47,
-    "texte_source_fr": "Je propose mes services, appelez-moi au 94 30 10 20.",
-    "retro_traduction": "Je vous propose mon service, appelez- moi au 94 30 10 20.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Ina ba da sabis na, kira ni a 94 30 10 20.",
-    "raisons": [
-      "phone change apres retro-traduction : +2290194301020 -> None"
-    ]
-  },
-  {
-    "id": 49,
-    "texte_source_fr": "Le ciment est revenu à Tahoua, 6 000 F le sac. 92 30 10 21.",
-    "retro_traduction": "Le ciment est retourné à Tahoua, 6000 F dans le sac. 92 30 10 21.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Cement ya dawo Tahoua, 6000 F a cikin jakar. 92 30 10 21.",
-    "raisons": [
-      "phone change apres retro-traduction : +22792301021 -> None"
-    ]
-  },
-  {
-    "id": 50,
-    "texte_source_fr": "Mon restaurant ouvre le 1er novembre à Agadez, le plat est à 1 200 F. 97 30 10 22.",
-    "retro_traduction": "Mon restaurant ouvre le 1er novembre à Agadez, le repas est de 1200 F. 97 30 10 22.",
-    "modele": "facebook/nllb-200-distilled-600M (CC-BY-NC-4.0)",
-    "langue": "hausa",
-    "traduction": "Gidan cin abinci na yana buɗewa a ranar 1 ga Nuwamba a Agadez, abincin yana da 1200 F. 97 30 10 22.",
-    "raisons": [
-      "phone change apres retro-traduction : +22797301022 -> None"
     ]
   }
 ]

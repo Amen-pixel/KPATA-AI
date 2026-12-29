@@ -90,6 +90,17 @@ ne téléchargent jamais de modèle.
 > interdit toute exploitation commerciale de Kpata AI entraîné sur ces données.
 > Détail dans `docs/fiche_donnees.md`.
 
+### Machine Learning (Phases 2 et 3)
+
+```bash
+pip install -r requirements-ml.txt
+python scripts/phase2_supervise.py    # intentions et extraction -> docs/resultats_phase2_source_fr.md
+python scripts/phase3_clustering.py   # clustering -> docs/resultats_phase3_source_fr.md
+```
+
+Traduction, voix de synthèse et comparaison des modèles vocaux : ouvrir
+`notebooks/kpata_colab.ipynb` dans Google Colab.
+
 ## Règles de travail
 
 1. **Une branche par personne et par tâche** : `amen/normalisation`, `zozerigue/guide-annotation`,
