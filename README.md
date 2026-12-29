@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/banniere.svg" width="100%" alt="Kpata AI">
+<img src=".github/workflows/banniere.svg" width="100%" alt="Kpata AI">
 
 ### Une note vocale en Yorùbá ou Hausa devient une affiche en français.
 
