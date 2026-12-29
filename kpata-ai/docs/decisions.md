@@ -413,3 +413,31 @@ dans `docs/fiche_donnees.md`.
 - **À trancher** : pour le Yorùbá et le Hausa, l'application traduit d'abord en
   français, puis extrait. Le choix du modèle vocal (`MODELE_ASR` dans
   `outils.py`) attend `docs/resultats_asr.md`.
+
+## D-017 — MMS pour la voix, et tous les nombres dits à l'oral sont retapés
+
+- **Date** : 27 décembre 2026
+- **Auteur** : Zozerigué (tâche d'Eudes, relecture demandée à Eudes)
+- **Statut** : proposé
+- **Mesure** : 100 audios réels par langue (FLEURS, test), sur Colab. Tableau dans
+  `resultats_asr.md`, phrases dans `data/tableau_reference/transcriptions_asr.csv`.
+- **Modèle retenu** : `facebook/mms-1b-all`. WER de 57 % en Yorùbá (28 % sans les
+  tons) et 26 % en Hausa. Whisper large fait 101 % et 87 %.
+- **Constat sur les nombres**, dans les phrases dont la référence en contient :
+
+  | | Yorùbá | Hausa |
+  | --- | ---: | ---: |
+  | Phrases | 16 | 20 |
+  | Tous les nombres exacts | 11 | 2 |
+  | Au moins un nombre faux écrit en chiffres | 2 | 13 |
+
+  Exemples en Hausa : 800 devient 18, 400 devient 40, 40 000 devient 240. Rien ne
+  signale l'erreur.
+- **Décision** : dans une note vocale, téléphone, prix, réduction et dates
+  chiffrées ne sont jamais repris tels quels. Kpata affiche ce qu'il a entendu et
+  demande au commerçant de taper la valeur. C'est la règle d'or appliquée à l'oral.
+- **Limites** : l'échantillon de nombres est petit. FLEURS contient des phrases
+  générales, pas des annonces. Un prix facultatif que Kpata n'entend pas du tout
+  n'est pas redemandé : il manque à l'écran de confirmation, où il faut l'ajouter.
+- **Licence** : MMS est en CC-BY-NC 4.0, donc sans usage commercial.
+- **Reste à tester** : la chaîne complète sur de vraies annonces parlées.

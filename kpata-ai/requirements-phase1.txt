@@ -17,3 +17,4 @@ sentencepiece              # tokeniseur de NLLB
 # Écriture des fichiers audio
 soundfile
 scipy
+librosa                    # lecture des notes vocales
