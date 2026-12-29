@@ -583,3 +583,23 @@ dans `docs/fiche_donnees.md`.
   signalée sur chaque écran. Elle ne fait jamais croire que la voix a été comprise.
 - **Corrigé** : un réglage du module photo retirait l'accès au micro dans l'APK.
 - **Limite** : pour comprendre une vraie annonce, il faut toujours un serveur en `https://`.
+
+## D-023 — Nouveau design : la voix devient un pagne
+
+- **Date** : 28 décembre 2026
+- **Auteur** : Zozerigué
+- **Statut** : proposé
+- **Décision** : l'application est redessinée autour de motifs de pagne. Elle gagne un profil
+  du commerce, six styles d'affiches, la photo du produit, les affiches gardées, des idées et
+  la lecture des questions en français.
+- **Les affiches sont dessinées sur le téléphone** (`src/Affiche.tsx`), à partir du brief que
+  le commerçant a confirmé. Le serveur contrôle toujours l'annonce et écrit le texte. La photo
+  ne quitte plus le téléphone.
+- **Sans serveur**, le commerçant peut faire une vraie affiche en répondant aux questions. Parler
+  montre un exemple, signalé comme tel. Rien n'est deviné.
+- **Sans réseau**, la note vocale est gardée sur le téléphone et renvoyée quand il le demande.
+- **Corrigé** : changer la réduction effaçait la monnaie du prix.
+- **À savoir** : le contrôle qualité du serveur porte sur le brief et le texte, pas sur l'image
+  dessinée par le téléphone. Les tailles de texte ont été essayées avec des annonces longues.
+- **Pas encore fait** : enlever le fond d'une photo, lire les questions en Yorùbá et en Hausa.
+- **Pas encore testé** : un vrai téléphone (micro, photo, partage, enregistrement).

@@ -3,6 +3,8 @@ import { fetch } from 'expo/fetch';
 import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 import exemple from './exemple.json';
+import { estLocale, legende, suite } from './annonce';
+import type { Brief } from './carnet';
 
 export type Question = { champs: string[]; question: string; entendu: string | null; facultatif: boolean };
 export type Campagne = {
@@ -15,7 +17,6 @@ export type Campagne = {
 /** Sans serveur, l'application montre une campagne d'exemple, toujours la même. */
 const ID_EXEMPLE = 'exemple';
 export const estExemple = (c: Campagne) => c.id === ID_EXEMPLE;
-export const imageExemple = (format: string) => (exemple.images as Record<string, string>)[format];
 const montrer = async (c: unknown) => { await new Promise((r) => setTimeout(r, 1800)); return c as Campagne; };
 
 let serveur = '';
@@ -46,14 +47,18 @@ export async function changerServeur(saisie: string) {
   await AsyncStorage.setItem('serveur', a).catch(() => {});
 }
 
+export class SansReseau extends Error { constructor() { super('Pas de connexion avec Kpata AI. Vérifiez internet, puis réessayez.'); } }
+class Expiree extends Error { constructor() { super('Cette annonce a expiré. Recommencez.'); } }
+
 async function appeler(chemin: string, options: { method: string; body?: any; headers?: Record<string, string> }): Promise<Campagne> {
   let r;
   try {
     r = await fetch(serveur + '/api' + chemin, options);
   } catch {
-    throw new Error('Pas de connexion avec Kpata AI. Vérifiez internet, puis réessayez.');
+    throw new SansReseau();
   }
   const corps: any = await r.json().catch(() => ({}));
+  if (r.status === 404) throw new Expiree();
   if (!r.ok) throw new Error(typeof corps.detail === 'string' ? corps.detail : 'Le service ne répond pas. Réessayez.');
   return corps;
 }
@@ -64,7 +69,7 @@ async function joindre(f: FormData, nom: string, uri: string) {
 }
 
 export async function creer(langue: string, entree: { audio?: string; texte?: string }) {
-  if (!serveur) return montrer(exemple.verifier);
+  if (!serveur) return montrer(exemple);
   const f = new FormData();
   f.append('langue', langue);
   if (entree.audio) await joindre(f, 'audio', entree.audio);
@@ -72,15 +77,35 @@ export async function creer(langue: string, entree: { audio?: string; texte?: st
   return appeler('/campagnes', { method: 'POST', body: f });
 }
 
-export const repondre = (id: string, champs: Record<string, string | null>) =>
-  appeler(`/campagnes/${id}/reponses`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(champs) });
+const json = (corps: unknown) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
 
-export async function confirmer(id: string, photo?: string) {
-  if (id === ID_EXEMPLE) return montrer(exemple.prete);
-  const f = new FormData();
-  f.append('origine', 'mobile');
-  if (photo) await joindre(f, 'photo', photo);
-  return appeler(`/campagnes/${id}/confirmer`, { method: 'POST', body: f });
+/** Rouvre une annonce gardée sur le téléphone : le serveur oublie tout après deux heures. */
+export const reprendre = (langue: string, brief: Brief) => appeler('/reprendre', json({ langue, brief }));
+
+/** `posees` : questions facultatives déjà posées, pour ne pas les répéter (annonce faite à la main). */
+export async function repondre(c: Campagne, champs: Brief, posees: Set<string>): Promise<Campagne> {
+  if (estLocale(c)) {
+    Object.keys(champs).forEach((k) => posees.add(k));
+    // Comme sur le serveur : une réduction s'écrit toujours avec un moins.
+    const p = champs.promotion, propre = p && /^\d/.test(p) ? { ...champs, promotion: '-' + p } : champs;
+    return suite({ ...c, brief: { ...c.brief, ...propre } }, posees);
+  }
+  try {
+    return await appeler(`/campagnes/${c.id}/reponses`, json(champs));
+  } catch (e) {
+    if (e instanceof Expiree) return reprendre(c.langue, { ...c.brief, ...champs });
+    throw e;
+  }
 }
 
-export const adresseAffiche = (id: string, format: string) => id === ID_EXEMPLE ? `data:image/png;base64,${imageExemple(format)}` : `${serveur}/api/campagnes/${id}/affiches/${format}.png`;
+/** Le serveur relit l'annonce une dernière fois et écrit le texte. L'affiche est dessinée sur le téléphone. */
+export async function confirmer(c: Campagne): Promise<Campagne> {
+  if (estLocale(c) || estExemple(c)) return { ...c, etat: 'LIVREE', texte: legende(c.brief) };
+  try {
+    return await appeler(`/campagnes/${c.id}/confirmer`, { method: 'POST' });
+  } catch (e) {
+    if (!(e instanceof Expiree)) throw e;
+    const d = await reprendre(c.langue, c.brief);
+    return d.etat === 'A_CONFIRMER' ? appeler(`/campagnes/${d.id}/confirmer`, { method: 'POST' }) : d;
+  }
+}

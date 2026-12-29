@@ -50,8 +50,10 @@ class Campagne:
         self.brief = {**self.brief, **reponses}
         # Une réponse vide (None) veut dire : il n'y en a pas.
         self.douteux = {c: v for c, v in self.douteux.items() if c not in reponses}
-        # Un nouveau prix change peut-être de devise : on la recalcule.
-        if {"price", "promotion"} & set(reponses) and "currency" not in reponses:
+        # Un nouveau prix change peut-être de devise : on la recalcule. Une nouvelle
+        # réduction seule ne touche pas à la devise d'un prix déjà connu.
+        montant = "price" in reponses or ("promotion" in reponses and not self.brief.get("price"))
+        if montant and "currency" not in reponses:
             self.brief["currency"] = None
         self._noter("reponse_commercant", reponses)
         return self._verifier()
