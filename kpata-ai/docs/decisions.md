@@ -547,3 +547,28 @@ dans `docs/fiche_donnees.md`.
 - **Pas encore testé** : un vrai téléphone, et les vrais modèles derrière l'application.
 - **Rappel** : MMS et NLLB sont non commerciaux. Il faudra les remplacer avant tout
   usage payant.
+
+## D-021 — Des règles pour le type d'annonce, un lexique pour le produit
+
+- **Date** : 28 décembre 2026
+- **Auteur** : Zozerigué
+- **Statut** : proposé
+- **Constat** : sur des phrases plus libres, le modèle seul ne trouvait le type que dans
+  48 % des annonces. Le nom du commerce n'était jamais lu, et le produit se perdait
+  presque toujours dans la traduction.
+- **Décision** :
+  1. `intention.py` applique d'abord les définitions et l'ordre de priorité du guide
+     d'annotation. Le modèle appris ne décide que si aucune règle ne s'applique.
+  2. `lexique.py` cherche 99 produits directement dans le texte Yorùbá ou Hausa. S'il est
+     d'accord avec la traduction, rien ne change. Si la traduction n'a pas de produit
+     connu, il en propose un, avec une alerte. S'ils se contredisent, Kpata demande.
+  3. 112 annonces variées servent à l'entraînement et au réglage. Elles sont écrites par
+     une IA (`source` = `genere_ia`) et rangées à part, dans `data/entrainement/`.
+- **Exception à D-008 et D-010** : le lexique contient des mots Yorùbá et Hausa écrits par
+  une IA. Ce sont des mots isolés, jamais des textes, jamais montrés au public. Ils sont
+  tous marqués `a_valider`. **Un locuteur doit les relire avant la soutenance**
+  (`src/kpata/donnees/lexique_produits.csv`).
+- **Mesure** : `resultats_comprehension.md`. La même IA a écrit les annonces de test et
+  les règles : ces scores sont sûrement trop bons.
+- **Limites** : le nom du commerce n'est pas deviné dans une note vocale, faute de
+  majuscules. Le produit reste le point le plus faible en Yorùbá et en Hausa.

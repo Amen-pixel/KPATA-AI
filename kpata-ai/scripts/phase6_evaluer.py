@@ -72,7 +72,9 @@ def main():
     ligne("Annonces incomplètes : bien arrêtées, question posée", "bloquees", "incompletes")
     ligne("Annonces avec une information critique fausse dans le brief", "faux", "total")
     r += ["", "« Juste » : intention, produit, prix, réduction, dates, lieu et téléphone tous exacts.",
-          "Une information fausse reste visible à l'étape de confirmation, avant toute affiche.", ""]
+          "Une information fausse reste visible à l'étape de confirmation, avant toute affiche." "",
+          "Les règles ont été réglées sur une partie de ces annonces (D-021) : ces scores sont trop bons. "
+          "Voir aussi `resultats_comprehension.md`.", ""]
     if erreurs:
         r += ["Informations fausses : " + ", ".join(f"{x} ({f.lower()}) {n}" for (f, x), n in erreurs.items()) + ".", ""]
     (RACINE / "docs" / "resultats_phase6.md").write_text("\n".join(r), encoding="utf-8")

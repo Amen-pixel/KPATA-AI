@@ -4,8 +4,8 @@ Entrée : le texte d'une annonce en français. Sortie : les champs du brief.
 Même principe que la normalisation : si on n'est pas sûr, on renvoie None et
 Kpata posera la question au commerçant. On n'invente jamais une information.
 
-Les règles ont été écrites en regardant uniquement `briefs_fr.json`. Les 100
-autres annonces servent de test : ne pas ajuster les règles dessus.
+Les règles ont été écrites en regardant `briefs_fr.json` et la partie « reglage » de
+`annonces_variees.json` (D-021). Le reste sert de test : ne pas ajuster dessus.
 """
 import re
 
@@ -66,7 +66,17 @@ def _montants(texte):
     return prix, reduction
 
 
+MANIFESTATIONS = (r"concert|foire|kermesse|tournoi|exposition|soirée|dégustation|vide-grenier|projection|concours|course de|"
+                  r"marché de nuit|spectacle|cérémonie|conférence|séance de lecture|rencontre avec|atelier gratuit|"
+                  r"festival|gala|fête d|défilé|portes ouvertes")
+_BORNE_FIN = rf"(?:jusqu['’]?\s?(?:à|au) |s['’]arrête )((?:\d{{1,2}}(?:er)? (?:{_MOIS}))|{_JOUR}|demain|week-?end)"
+
+
 def _dates(texte):
+    borne = re.search(_BORNE_FIN, texte, re.I)
+    if borne:                                      # « jusqu'à samedi » est une fin, pas un début
+        debut, _ = _dates(texte[:borne.start()] + " " + texte[borne.end():])
+        return debut, borne.group(1)
     periode = re.search(rf"\bdu ((?:\d{{1,2}}(?:er)?(?: (?:{_MOIS}))?|{_JOUR})) au "
                         rf"(\d{{1,2}}(?:er)? (?:{_MOIS})|{_JOUR})", texte, re.I)
     if periode:
@@ -126,6 +136,25 @@ def _produit(texte):
     return m.group(1).strip() if m else None
 
 
+ENSEIGNES = (r"(?:Restaurant|Salon|Boutique|Maison|[ÉE]tablissements?|Ets|Garage|Atelier|Pharmacie|Quincaillerie|Bar|"
+             r"Maquis|Boulangerie|P[âa]tisserie|Pressing|Cyber|Librairie|Sup[ée]rette|[ÉE]picerie|Ferme|Studio|H[ôo]tel|"
+             r"Clinique|Beaut[ée]|Mama|Maman|Tanti|Papa|Dada)")
+_PARTICULE = r"(?:Chez|Le|La|Les|du|de la|des|de|d['’])"
+
+
+def _nom_commerce(texte):
+    """Un nom propre dit par la personne : « Chez Tanti Rose », « Garage Koffi ». Il
+    faut une majuscule : sur une transcription sans majuscules, on ne devine pas."""
+    m = re.search(rf"\b({ENSEIGNES}(?: {_PARTICULE})*(?: {MAJUSCULE})+)", texte)
+    avant = re.search(rf"\b([Cc]hez) ((?:{ENSEIGNES} )?(?:{_PARTICULE} )*{MAJUSCULE}(?: {MAJUSCULE})*)", texte)
+    if avant and (not m or avant.start() <= m.start()):
+        # « chez Moto Plus » : le nom est Moto Plus. « Chez Mado » : le nom est Chez Mado.
+        nom = avant.group(2)
+        deux_mots = " " in nom and not re.match(r"(?:Tanti|Maman|Papa|Dada)\b", nom)
+        return nom if deux_mots else "Chez " + nom
+    return m.group(1) if m else None
+
+
 def _evenement(texte):
     m = re.search(rf"\borganise (?:une? |le |la )(.+?)(?= {MOT_TEMPS}| à |,|\.)", texte, re.I)
     if not m:
@@ -133,6 +162,9 @@ def _evenement(texte):
                       rf"fête|concert|salon|exposition|vente|kermesse|marché)[^,.]*?)"
                       rf"(?= {MOT_TEMPS}| à | au |,|\.)", texte, re.I)
     if not m:
+        m = re.search(rf"(?:^|[.!] |\b(?:à notre|la|l['’]|notre|une?|le) )((?:grande? |petite? )?(?:{MANIFESTATIONS})"
+                      rf"(?: (?!{MOT_TEMPS}|du \d)[^\s,.]+)*?)(?= {MOT_TEMPS}| du \d| à | au | de l['’]école| soir| matin|,|\.)", texte, re.I)
+    if not m or re.search(r"\bpour (?:la |les )?f[êe]te", texte, re.I):
         return None
     nom = m.group(1).strip()
     return nom[0].upper() + nom[1:]
@@ -152,4 +184,4 @@ def extraire_champs(texte):
     return {"phone": telephone, "price": prix, "promotion": reduction,
             "start_date": debut, "end_date": fin, "location": _lieu(reste),
             "product": _produit(reste), "event_name": _evenement(reste),
-            "business_type": _commerce(reste)}
+            "business_type": _commerce(reste), "business_name": _nom_commerce(texte)}

@@ -23,6 +23,7 @@ warnings.filterwarnings("ignore")
 from chaine_complete import DETAIL, NOMS, annonces_et_modeles, passer  # noqa: E402
 from kpata import outils  # noqa: E402
 from kpata.corpus import charger, groupes  # noqa: E402
+from kpata.intention import par_regles  # noqa: E402
 from kpata.mesures import (CHAMPS_CRITIQUES, chiffres_conserves, exactitude_critique,  # noqa: E402
                            mesurer_champ, taux_erreur, valeurs_comparables)
 from phase2_supervise import GRAINES, f1, predire_croise  # noqa: E402
@@ -52,6 +53,9 @@ def etage_intention():
                                 CountVectorizer, textes, y, np.array(groupes(annonces)), g) for g in GRAINES]
         yield (f"| {nom} | {len(annonces)} | {np.mean([accuracy_score(y, p) for p in preds]):.2f} | "
                f"{np.mean([f1(y, p) for p in preds]):.2f} | [matrice](figures/confusion_{corpus}.png) |")
+        if corpus == "source_fr":
+            p = np.array([par_regles(t) or m for t, m in zip(textes, preds[0], strict=True)], dtype=object)
+            yield f"| **Français, règles puis modèle (application)** | {len(annonces)} | {accuracy_score(y, p):.2f} | {f1(y, p):.2f} | |"
 
 
 def briefs():
@@ -80,7 +84,8 @@ def main():
          "en Hausa. C'est très peu de cas, mais le lieu et le nom du commerce doivent donc être vérifiés.", "",
          "## 2. Reconnaître la demande (intention)", "",
          "| Texte | Annonces | Accuracy | Macro-F1 | Confusions |", "| --- | ---: | ---: | ---: | --- |", *etage_intention(), "",
-         "Dans l'application, le Yorùbá et le Hausa sont d'abord traduits : c'est donc le modèle français qui sert.", "",
+         "Dans l'application, le Yorùbá et le Hausa sont d'abord traduits : c'est donc le français qui sert. Les règles ont été réglées sur ces annonces : le vrai test est dans "
+         "`resultats_comprehension.md`.", "",
          "## 3. Extraire les informations (slots)", "",
          "« Traduit puis retraduit » : ce qui reste de l'annonce après un passage par la langue."]
     for (entree, langue), (vrai, obtenu) in b.items():

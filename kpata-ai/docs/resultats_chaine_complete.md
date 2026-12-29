@@ -8,10 +8,10 @@ Annonces complètes traduites automatiquement. Un commerçant simulé, qui conna
 
 | Entrée | Langue | Annonces | Demande comprise | Produit compris | Lieu compris | Champs tapés (moyenne) | Champs corrigés (moyenne) | Livrées | Livrées avec une erreur |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Texte français | yoruba | 18 | 8 / 18 | 11 / 15 | 18 / 18 | 0.7 | 0.2 | 18 / 18 | 0 |
-| Texte français | hausa | 31 | 19 / 31 | 21 / 26 | 31 / 31 | 0.4 | 0.3 | 31 / 31 | 0 |
-| Traduit puis retraduit | yoruba | 18 | 4 / 18 | 0 / 15 | 18 / 18 | 1.3 | 0.8 | 18 / 18 | 0 |
-| Traduit puis retraduit | hausa | 31 | 12 / 31 | 3 / 26 | 30 / 31 | 1.1 | 0.6 | 31 / 31 | 0 |
+| Texte français | yoruba | 18 | 16 / 18 | 12 / 15 | 18 / 18 | 0.2 | 0.1 | 18 / 18 | 0 |
+| Texte français | hausa | 31 | 30 / 31 | 21 / 26 | 31 / 31 | 0.1 | 0.1 | 31 / 31 | 0 |
+| Traduit puis retraduit | yoruba | 18 | 14 / 18 | 2 / 15 | 18 / 18 | 0.8 | 0.7 | 18 / 18 | 0 |
+| Traduit puis retraduit | hausa | 31 | 22 / 31 | 5 / 26 | 30 / 31 | 0.7 | 0.7 | 31 / 31 | 0 |
 
 « Compris » : juste du premier coup, avant toute réponse. Un produit compte seulement s'il est identique à l'annotation : « bissap » au lieu de « jus de bissap » compte comme faux.
 

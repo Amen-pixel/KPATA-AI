@@ -1,7 +1,13 @@
 """Understanding Agent : d'un texte français à un brief (Phase 2 mise en service)."""
-from .corpus import MOT, charger, masquer
+import re
+
+from .corpus import MOT, charger, charger_variees, masquer
 from .etiquetage import ExtracteurAppris
 from .extraction import extraire_champs
+from .intention import par_regles
+from .lexique import dans_le_francais
+
+CONFIANCE_REGLE = .9
 
 
 class Comprehension:
@@ -14,7 +20,7 @@ class Comprehension:
         from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import make_pipeline
         from .corpus import comme_une_transcription
-        annonces = annonces or charger()
+        annonces = annonces or charger() + charger_variees()
         textes, slots = [a["texte"] for a in annonces], [a["slots"] for a in annonces]
         # Les deux formes du même texte : écrite, et comme à la sortie de l'ASR.
         doubles = textes + [comme_une_transcription(t) for t in textes]
@@ -34,8 +40,20 @@ class Comprehension:
         appris = self.appris.predire(texte)
         for champ in ("location", "product"):
             champs[champ] = champs[champ] or appris[champ]
-        probas = self.intention.predict_proba([texte])[0]
-        champs["intent"] = str(self.intention.classes_[probas.argmax()])
+        # Le type d'annonce : les règles du guide d'abord, le modèle si elles se taisent.
+        champs["intent"], confiance = par_regles(texte), CONFIANCE_REGLE
+        if champs["intent"] is None:
+            probas = self.intention.predict_proba([texte])[0]
+            champs["intent"], confiance = str(self.intention.classes_[probas.argmax()]), float(probas.max())
+        # Un mot de produit connu vaut mieux qu'un bout de phrase deviné.
+        connu = dans_le_francais(texte)
+        lu = champs["product"]
+        if connu and champs["intent"] != "evenement" and (
+                not lu or not dans_le_francais(lu) or (connu.startswith(lu) and connu != lu)
+                or (connu in lu and re.search(r"\d|\bjours?\b", lu))):
+            champs["product"] = connu
+        if champs["location"] and champs["business_name"] == champs["location"]:
+            champs["business_name"] = None
         if champs["intent"] != "evenement":
             champs["event_name"] = None
-        return champs, float(probas.max())
+        return champs, confiance
