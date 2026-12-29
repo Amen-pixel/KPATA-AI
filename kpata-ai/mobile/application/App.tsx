@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Campagne, confirmer, creer, lireServeur, repondre } from './src/api';
+import { adresse, Campagne, confirmer, creer, estExemple, lireServeur, repondre } from './src/api';
 import { Accueil, Attente, Ecrire, Historique, Pret, Probleme, Questions, Serveur, Verifier } from './src/ecrans';
 import { effacer, garder, lister, Souvenir } from './src/souvenirs';
 import { C } from './src/theme';
@@ -23,7 +23,7 @@ export default function App() {
   const demande = useRef(0);
 
   useEffect(() => {
-    lireServeur().then((a) => setVue({ nom: a ? 'accueil' : 'serveur' }));
+    lireServeur().then(() => setVue({ nom: 'accueil' }));
     lister().then(setAffiches);
   }, []);
 
@@ -35,7 +35,7 @@ export default function App() {
 
   useEffect(() => {
     const e = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (vue.nom === 'accueil' || vue.nom === 'chargement' || (vue.nom === 'serveur' && !affiches.length && !c)) return false;
+      if (vue.nom === 'accueil' || vue.nom === 'chargement') return false;
       accueil();
       return true;
     });
@@ -53,14 +53,14 @@ export default function App() {
         return setVue({ nom: 'probleme', message: 'L’affiche contenait une erreur, Kpata AI ne l’a pas gardée. ' + r.problemes.join(' ') });
       }
       setVue({ nom: 'campagne' });
-      if (r.etat === 'LIVREE') garder(r).then(lister).then(setAffiches).catch(() => {});
+      if (r.etat === 'LIVREE' && !estExemple(r)) garder(r).then(lister).then(setAffiches).catch(() => {});
     } catch (e: any) {
       if (moi === demande.current) setVue({ nom: 'probleme', message: e.message, reessayer: () => lancer(phrases, action) });
     }
   }
 
   const demarrer = (entree: { audio?: string; texte?: string }) => lancer(
-    langue === 'francais' && entree.texte ? ['Je lis votre annonce', 'Je prépare les questions']
+    !adresse() ? ['Je prépare un exemple'] : langue === 'francais' && entree.texte ? ['Je lis votre annonce', 'Je prépare les questions']
       : [entree.audio ? 'J’écoute votre annonce' : 'Je lis votre annonce', 'Je traduis en français', 'Je cherche le prix, le lieu et le jour', 'J’ai presque fini'],
     () => creer(langue, entree));
   const corriger = (v: Record<string, string | null>) => lancer(['Je vérifie'], () => repondre(c!.id, v));

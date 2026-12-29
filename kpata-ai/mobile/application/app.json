@@ -7,18 +7,47 @@
     "icon": "./assets/icone.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5B014",
-    "platforms": ["android", "ios", "web"],
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
     "android": {
       "package": "bj.kpata.app",
-      "adaptiveIcon": { "foregroundImage": "./assets/icone-avant.png", "backgroundColor": "#F5B014" },
-      "permissions": ["android.permission.RECORD_AUDIO"]
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icone-avant.png",
+        "backgroundColor": "#F5B014"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "plugins": [
       "expo-font",
       "expo-asset",
       "expo-sharing",
-      ["expo-audio", { "microphonePermission": "Kpata AI utilise le micro pour écouter votre annonce." }],
-      ["expo-image-picker", { "photosPermission": "Kpata AI utilise la photo de votre produit pour l'affiche.", "microphonePermission": false }]
-    ]
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Kpata AI utilise le micro pour écouter votre annonce."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kpata AI utilise la photo de votre produit pour l'affiche.",
+          "microphonePermission": "Kpata AI utilise le micro pour écouter votre annonce."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "dc6cc63c-87f0-4b23-aff0-3ab6fb70e5ac"
+      }
+    },
+    "owner": "mistertraore"
   }
 }

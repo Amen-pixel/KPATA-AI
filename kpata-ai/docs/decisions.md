@@ -572,3 +572,14 @@ dans `docs/fiche_donnees.md`.
   les règles : ces scores sont sûrement trop bons.
 - **Limites** : le nom du commerce n'est pas deviné dans une note vocale, faute de
   majuscules. Le produit reste le point le plus faible en Yorùbá et en Hausa.
+
+## D-022 — Un APK de démonstration avec un exemple intégré
+
+- **Date** : 28 décembre 2026
+- **Auteur** : Zozerigué
+- **Statut** : proposé
+- **Décision** : l'application Android est fabriquée en APK sur les serveurs d'Expo (profil
+  `preview`). Sans adresse de serveur, elle montre une campagne d'exemple, toujours la même,
+  signalée sur chaque écran. Elle ne fait jamais croire que la voix a été comprise.
+- **Corrigé** : un réglage du module photo retirait l'accès au micro dans l'APK.
+- **Limite** : pour comprendre une vraie annonce, il faut toujours un serveur en `https://`.
