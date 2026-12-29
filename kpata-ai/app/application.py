@@ -83,10 +83,23 @@ def champ_reponse(champ, question, facultatif=False):
                          help="Laissez vide s'il n'y en a pas." if facultatif else None)
 
 
+def montrer_lecture(c):
+    """Le commerçant voit la traduction : lui seul peut repérer un contresens."""
+    if c.langue == "francais" or not c.lecture:
+        return
+    st.write("Kpata a entendu ou lu :")
+    st.info(c.lecture["source"])
+    st.write("Kpata a compris ceci. La traduction automatique peut se tromper :")
+    st.info(c.lecture["francais"] or "Rien : la traduction a échoué.")
+    for alerte in c.lecture["alertes"]:
+        st.warning(alerte)
+
+
 def etape_questions(c):
     st.title("Il manque une information" if len(c.questions) == 1 else "Il manque des informations")
+    montrer_lecture(c)
     if any(c.douteux.values()):
-        st.write("Tapez vous-même les nombres : la reconnaissance vocale peut se tromper.")
+        st.write("Retapez vous-même ces informations : la voix et la traduction peuvent se tromper.")
     with st.form("questions"):
         reponses = {}
         for champ, question in c.questions.items():
@@ -109,6 +122,7 @@ def etape_questions(c):
 def etape_confirmation(c):
     st.title("Vérifiez avant de créer l'affiche")
     st.write("Corrigez ce qui est faux. Videz un champ pour l'enlever.")
+    montrer_lecture(c)
     with st.form("brief"):
         corrige = {"intent": st.selectbox(NOMS["intent"], INTENTS, INTENTS.index(c.brief["intent"]),
                                           format_func=INTENTIONS.get)}

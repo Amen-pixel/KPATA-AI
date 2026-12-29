@@ -23,6 +23,7 @@ class Campagne:
         self.texte, self.affiches, self.photo, self.problemes = None, {}, None, []
         self.versions, self.journal = [], []
         self.douteux = {}      # champ -> valeur entendue, à faire taper par le commerçant
+        self.lecture = {}      # ce que Kpata a compris en français, et ses alertes
 
     def _noter(self, outil, resultat):
         self.journal.append({"heure": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -35,9 +36,10 @@ class Campagne:
         return self.recevoir_texte(texte, oral=True)
 
     def recevoir_texte(self, texte, oral=False):
-        self.brief, douteux = self.outils.extract_business_brief(texte, self.langue, oral=oral)
+        self.brief, douteux, self.lecture = self.outils.extract_business_brief(texte, self.langue, oral=oral)
         self.douteux = dict(douteux)
-        self._noter("extract_business_brief", {"texte": texte, "brief": self.brief, "oral": oral, "douteux": self.douteux})
+        self._noter("extract_business_brief", {"texte": texte, "brief": self.brief, "oral": oral,
+                                                "douteux": self.douteux, **self.lecture})
         return self._verifier()
 
     def repondre(self, **reponses):
