@@ -304,3 +304,41 @@ toute exploitation commerciale de Kpata AI entraîné sur ces données. Le cahie
 des charges demande explicitement de vérifier les licences avant réutilisation
 commerciale : c'est fait, et c'est bloquant pour un usage commercial. Détail
 dans `docs/fiche_donnees.md`.
+
+## D-011 — Synthèse vocale suspendue : les tokenizers MMS-TTS ne lisent pas les chiffres
+
+- **Date** : 27 décembre 2026
+- **Auteur** : Zozerigué (tâche B de la Phase 1)
+- **Statut** : proposé
+- **Décision** : la synthèse vocale est **suspendue**, en attente d'une décision
+  de l'équipe. Les traductions acceptées ne sont pas lues par MMS-TTS tant que
+  ce point n'est pas tranché.
+- **Constat, mesuré avant tout lancement de la synthèse** : pour chaque langue,
+  le tokenizer du modèle (`AutoTokenizer.from_pretrained`) a été chargé et les
+  caractères des traductions acceptées, en minuscules, ont été comparés à
+  `get_vocab()`. Les **chiffres 0 à 9 sont absents du vocabulaire** des deux
+  modèles, `facebook/mms-tts-yor` et `facebook/mms-tts-hau` : ils sont ignorés
+  en silence, sans erreur. Un prix ou un numéro de téléphone ne serait donc pas
+  prononcé dans l'audio, alors que la règle d'or du cahier (§7.2) interdit
+  qu'une information critique manque sur l'affiche.
+- **Détail des caractères absents** :
+  - **yoruba** (9 annonces acceptées, 57 caractères distincts, vocabulaire de
+    44 entrées) : les dix chiffres `0` à `9`, `%`, `+`, `,`, `.`, `[`, `]`, les
+    lettres `c` et `v`, et **U+0323 (combining dot below)**, le point souscrit
+    des voyelles à ton ouvert (`ẹ`, `ọ`). Ce dernier point est aussi grave que
+    les chiffres : le point souscrit disparaîtrait, donc la voyelle serait lue
+    avec le mauvais ton.
+  - **hausa** (12 annonces acceptées, 39 caractères distincts, vocabulaire de
+    35 entrées) : les chiffres `0`, `1`, `2`, `3`, `4`, `5`, `7`, `8`, `9`
+    (le `6` est présent), `+`, `,`, `.`.
+- **Raison** : lancer la synthèse maintenant produirait des audios amputés de
+  leurs prix, de leurs numéros et, en yoruba, de leurs tons, sans aucun
+  avertissement. Un jeu de données dont on sait qu'il est faux ne doit pas être
+  produit.
+- **Pistes à trancher par l'équipe** : écrire les nombres en lettres avant la
+  synthèse (en yoruba et en hausa, ce qui suppose de faire confiance à une
+  conversion que personne dans l'équipe ne peut relire) ; ou renoncer à MMS-TTS
+  pour ces annonces et attendre de vraies voix.
+- **Ce qui n'a pas été touché** : aucune règle de `extraction.py` ni de
+  `controle_traduction.py` n'a été modifiée pour améliorer un score. Les taux
+  d'acceptation de la traduction (yoruba 9/50, hausa 12/50) sont ce qu'ils sont.
