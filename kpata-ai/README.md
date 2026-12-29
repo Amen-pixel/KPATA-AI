@@ -101,6 +101,25 @@ python scripts/phase3_clustering.py   # clustering -> docs/resultats_phase3_sour
 Traduction, voix de synthèse et comparaison des modèles vocaux : ouvrir
 `notebooks/kpata_colab.ipynb` dans Google Colab.
 
+### Application (Phase 6)
+
+```bash
+pip install -r requirements-app.txt
+streamlit run app/application.py
+python scripts/phase6_evaluer.py      # chaîne complète -> docs/resultats_phase6.md
+```
+
+Pour les notes vocales et la traduction, installer aussi
+`requirements-phase1.txt`. Le mode « Français (essai) » fonctionne sans.
+
+| Fichier | Rôle |
+| --- | --- |
+| `src/kpata/outils.py` | les 8 outils du cahier |
+| `src/kpata/orchestrateur.py` | décide de l'étape suivante, garde l'état et l'historique |
+| `src/kpata/comprehension.py` | du texte au brief |
+| `src/kpata/affiche.py` | mise en page des trois formats |
+| `src/kpata/controle_qualite.py` | QA Agent |
+
 ## Règles de travail
 
 1. **Une branche par personne et par tâche** : `amen/normalisation`, `zozerigue/guide-annotation`,

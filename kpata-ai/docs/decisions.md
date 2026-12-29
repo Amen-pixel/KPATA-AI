@@ -394,3 +394,22 @@ dans `docs/fiche_donnees.md`.
   faut un compte sur Mozilla Data Collective et accepter ses conditions.
 - **Décision** : commencer l'évaluation vocale avec FLEURS, qui se charge par
   script, et ajouter Common Voice ensuite. Licence à revérifier au téléchargement.
+
+## D-016 — Architecture de la Phase 6
+
+- **Date** : 27 décembre 2026
+- **Auteur** : Zozerigué (tâche d'Eudes, relecture demandée à Eudes)
+- **Statut** : proposé
+- **Le texte de l'affiche est placé par le code**, avec une police fournie dans le
+  dépôt (Archivo, licence OFL). Aucune IA n'écrit dans l'image. Le visuel est un
+  motif dessiné par le code, ou la photo du commerçant s'il en donne une.
+- **Le commerçant confirme le brief avant toute génération.** C'est la dernière
+  protection contre une erreur de transcription ou de traduction.
+- **Un nombre changé par la traduction est redemandé**, jamais gardé.
+- **Contrôle qualité** : il compare texte et affiches au brief, et renvoie vers
+  l'agent concerné. Après trois refus, rien n'est livré.
+- **Ce que le contrôle ne voit pas** : une erreur déjà présente dans le brief. Il
+  vérifie que l'affiche correspond au brief, pas que le brief est vrai.
+- **À trancher** : pour le Yorùbá et le Hausa, l'application traduit d'abord en
+  français, puis extrait. Le choix du modèle vocal (`MODELE_ASR` dans
+  `outils.py`) attend `docs/resultats_asr.md`.
