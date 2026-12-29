@@ -1,0 +1,9 @@
+# Application mobile Kpata AI :  pip install -r requirements-mobile.txt
+-r requirements-ml.txt
+pillow>=10.1
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+av>=12                     # lit le M4A d'Android
+httpx                      # tests du serveur
+# Note vocale et traduction Yorùbá / Hausa : ajouter requirements-phase1.txt

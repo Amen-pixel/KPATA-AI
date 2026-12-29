@@ -112,6 +112,30 @@ python scripts/phase6_evaluer.py      # chaîne complète -> docs/resultats_phas
 Pour les notes vocales et la traduction, installer aussi
 `requirements-phase1.txt`. Le mode « Français (essai) » fonctionne sans.
 
+### Application mobile (Android d'abord)
+
+| Partie | Rôle | Lancement |
+| --- | --- | --- |
+| `mobile/application/` | l'application du commerçant (Expo, React Native) | voir son `LISEZMOI.md` |
+| `mobile/serveur.py` | le calcul : voix, traduction, affiche | ci-dessous |
+
+```bash
+pip install -r requirements-mobile.txt
+uvicorn mobile.serveur:app --host 0.0.0.0 --port 8000
+pytest tests/test_mobile.py
+```
+
+Pour la voix et la traduction, le serveur a besoin de `requirements-phase1.txt`.
+
+### Phases 4 et 5
+
+```bash
+python scripts/chaine_complete.py          # ajouter --texte --voix sur Colab
+python scripts/phase4_bilan.py             # -> docs/resultats_phase4.md
+pip install torch
+python scripts/phase5_deep_learning.py     # -> docs/resultats_phase5.md
+```
+
 | Fichier | Rôle |
 | --- | --- |
 | `src/kpata/outils.py` | les 8 outils du cahier |

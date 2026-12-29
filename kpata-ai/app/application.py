@@ -102,6 +102,14 @@ def etape_questions(c):
         st.write("Retapez vous-même ces informations : la voix et la traduction peuvent se tromper.")
     with st.form("questions"):
         reponses = {}
+        # Si Kpata s'est trompé de type d'annonce, ses questions n'ont pas de sens :
+        # il faut pouvoir le corriger ici, sans tout recommencer.
+        actuel = c.brief.get("intent")
+        if actuel and "intent" not in c.questions:
+            choix = st.selectbox("Type d'annonce compris par Kpata", INTENTS, INTENTS.index(actuel),
+                                 format_func=INTENTIONS.get, key="q_type")
+            if choix != actuel:
+                reponses["intent"] = choix
         for champ, question in c.questions.items():
             if " ou " in champ:
                 st.write(question)

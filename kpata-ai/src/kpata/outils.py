@@ -44,20 +44,25 @@ QUESTIONS = {
 }
 
 
+def _appareil():
+    import torch
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
 @lru_cache(maxsize=1)
 def _asr(langue):
     from transformers import AutoProcessor, Wav2Vec2ForCTC
     code = LANGUES_ASR[langue]
     return (AutoProcessor.from_pretrained(MODELE_ASR, target_lang=code),
             Wav2Vec2ForCTC.from_pretrained(MODELE_ASR, target_lang=code,
-                                           ignore_mismatched_sizes=True).eval())
+                                           ignore_mismatched_sizes=True).eval().to(_appareil()))
 
 
 @lru_cache(maxsize=1)
 def _traducteur():
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
     return (AutoTokenizer.from_pretrained(MODELE_TRADUCTION),
-            AutoModelForSeq2SeqLM.from_pretrained(MODELE_TRADUCTION).eval())
+            AutoModelForSeq2SeqLM.from_pretrained(MODELE_TRADUCTION).eval().to(_appareil()))
 
 
 @lru_cache(maxsize=1)
@@ -74,7 +79,7 @@ def transcribe_audio(chemin, langue):
     audio, _ = librosa.load(str(chemin), sr=16000, mono=True)
     processeur, modele = _asr(langue)
     with torch.no_grad():
-        sortie = modele(**processeur(audio, sampling_rate=16000, return_tensors="pt")).logits
+        sortie = modele(**processeur(audio, sampling_rate=16000, return_tensors="pt").to(modele.device)).logits
     return processeur.decode(sortie.argmax(-1)[0]).strip()
 
 
@@ -89,7 +94,7 @@ def traduire_en_francais(texte, langue, sans_repetition=False):
     tok, modele = _traducteur()
     tok.src_lang = CODES[langue]
     options = {"no_repeat_ngram_size": 3} if sans_repetition else {}
-    sortie = modele.generate(**tok(texte, return_tensors="pt", truncation=True), **options,
+    sortie = modele.generate(**tok(texte, return_tensors="pt", truncation=True).to(modele.device), **options,
                              forced_bos_token_id=tok.convert_tokens_to_ids("fra_Latn"),
                              max_new_tokens=200, num_beams=4)
     return tok.batch_decode(sortie, skip_special_tokens=True)[0]
